@@ -16,7 +16,7 @@ Storm data file automatically downloads from https://ftp.nhc.noaa.gov/atcf/archi
 
 ## Gauges
 
-The functions `fetch_noaa_tide_data()` and `fetch_usgs_gauge_data()` in setplot.py fetch data for gauges 1-6 from https://tidesandcurrents.noaa.gov/map/ and data for gauges 7-8 from https://maps.waterdata.usgs.gov/mapper/index.html, respectively. Gauge data will download to `$CLAW/geoclaw/scratch`. All data points lie between the time period 9/12/2018 - 9/16/2018. 
+The functions `fetch_noaa_tide_data()` (from `clawpack.geoclaw.util`) and `fetch_usgs_gauge_data()` (in setplot.py) fetch data for gauges 1-6 from https://tidesandcurrents.noaa.gov/map/ and data for gauges 7-8 from https://maps.waterdata.usgs.gov/mapper/index.html, respectively. Gauge data will download to `$CLAW/geoclaw/scratch`. All data points lie between the time period 9/12/2018 - 9/16/2018. 
 
 USGS water level data is referenced to vertical datum NAVD88. For consistency, this example sets NOAA data to reference to NAVD88 as well.  
 

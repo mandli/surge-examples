@@ -158,12 +158,12 @@ def setplot(plotdata=None):
     plotfigure.clf_each_gauge = True
 
     stations = [(8728690, "APCF1, Apalachicola, FL"),
-                (9670870, "FPKG1, Fort Pulaski. GA"),
+                (8670870, "FPKG1, Fort Pulaski, GA"),
                 (8726724, "CWBF1, Clearwater Beach, FL"),
                 (8729108, "PACF1, Panama City, FL"),
+                (8729840, "PCLF1, Pensacola, FL"),
                 (8729210, "PCBF1, Panama City Beach, FL"),
-                (8726607, "OPTF1, Old Port Tampa, FL"),
-                (8729840, "PCLF1, Pensacola, FL")]
+                (8726607, "OPTF1, Old Port Tampa, FL")]
 
     landfall_time = np.datetime64('2018-10-10T17:00')
     begin_date = datetime.datetime(2018, 10, 8)
@@ -213,7 +213,7 @@ def setplot(plotdata=None):
         axes.set_yticks(np.arange(-1,3,0.25))
         #axes.set_xticks(np.arange(beginsecond, endsecond, second_interval))    
         axes.set_xticks(np.arange(t0_day,t_final_day,0.25))
-        axes.set_xticklabels(['%r' % (x) for x in axes.get_xticks()])
+        axes.set_xticklabels(['%g' % x for x in axes.get_xticks()])
         # axes.set_xticklabels([r"$-1$",  r"$0$", r"$86400$"])
 
         axes.grid(True)
@@ -266,7 +266,7 @@ def setplot(plotdata=None):
     plotdata.printfigs = True                # print figures
     plotdata.print_format = 'png'            # file format
     plotdata.print_framenos = 'all'          # list of frames to print
-    plotdata.print_gaugenos = [1, 2, 3, 4, 5, 6, 7, 8] # list of gauges to print
+    plotdata.print_gaugenos = [1, 2, 3, 4, 5, 6, 7] # list of gauges to print
     plotdata.print_fignos = 'all'            # list of figures to print
     plotdata.html = True                     # create html files of plots?
     plotdata.latex = True                    # create latex file of plots?

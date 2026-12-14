@@ -218,7 +218,7 @@ def setplot(plotdata=None):
         axes.set_yticks(np.arange(-1,3,0.25))
         #axes.set_xticks(np.arange(beginsecond, endsecond, second_interval))    
         axes.set_xticks(np.arange(t0_day,t_final_day,0.25))
-        axes.set_xticklabels(['%r' % (x) for x in axes.get_xticks()])
+        axes.set_xticklabels(['%g' % x for x in axes.get_xticks()])
         # axes.set_xticklabels([r"$-1$",  r"$0$", r"$86400$"])
 
         axes.grid(True)

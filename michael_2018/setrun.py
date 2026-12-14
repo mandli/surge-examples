@@ -320,13 +320,12 @@ def setrun(claw_pkg='geoclaw'):
     regions.append([2,3,clawdata.t0, clawdata.tfinal, -87.5,-82.5, 27.5, 31])
 
     # gauge = 1;-84.980;29.724;          8728690; APCF1, Apalachicola, FL, O
-    # gauge = 2; -80.903;32.035;         9670870; FPKG1, Fort Pulaski. GA
+    # gauge = 2; -80.903;32.035;         8670870; FPKG1, Fort Pulaski, GA
     # gauge = 3; -82.8532264;27.9841164;  8726724; CWBF1, Clearwater Beach, FL, A2
     # gauge = 4; -85.6667;30.1517;        8729108; PACF1, Panama City, FL, O
     # gauge = 5; -87.21; 30.40; 8729840; PCLF1, Pensacola
     # gauge = 6;-85.8808554;30.2095418; 8729210; PCBF1, Panama City Beach, FL, A
     # gauge = 7;-82.5518544;27.8602907; 8726607; OPTF1, Old Port Tampa, FL, A
-    # gauge = 8;-87.21;30.40;           8729840; PCLF1, Pensacola, FL, O
     # region
     regions.append([5,6,clawdata.t0, clawdata.tfinal,-84.980-0.25,-84.980+0.25,29.724-0.25,29.724+0.25])
     regions.append([5,6,clawdata.t0, clawdata.tfinal,-80.903-0.25,-80.903+0.25,32.035-0.25,32.035+0.25])
@@ -335,7 +334,6 @@ def setrun(claw_pkg='geoclaw'):
     regions.append([5,6,clawdata.t0, clawdata.tfinal,-87.21-0.25,-87.21+0.25,30.40-0.25,30.40+0.25])
     regions.append([5,6,clawdata.t0, clawdata.tfinal,-85.8808554-0.25,-85.8808554+0.25,30.2095418-0.25,30.2095418+0.25])
     regions.append([5,6,clawdata.t0, clawdata.tfinal,-82.5518544-0.25,-82.5518544+0.25,27.8602907-0.25,27.8602907+0.25])
-    regions.append([5,6,clawdata.t0, clawdata.tfinal,-87.21-0.25,-87.21+0.25,30.40-0.25,30.40+0.25])
 
     # == set gauges ==    
     rundata.gaugedata.gauges.append([1, -84.980, 29.724, rundata.clawdata.t0, rundata.clawdata.tfinal])
@@ -345,7 +343,6 @@ def setrun(claw_pkg='geoclaw'):
     rundata.gaugedata.gauges.append([5, -87.21, 30.40, rundata.clawdata.t0, rundata.clawdata.tfinal])
     rundata.gaugedata.gauges.append([6, -85.8808554, 30.2095418, rundata.clawdata.t0, rundata.clawdata.tfinal])
     rundata.gaugedata.gauges.append([7, -82.5518544, 27.8602907, rundata.clawdata.t0, rundata.clawdata.tfinal])
-    rundata.gaugedata.gauges.append([8, -87.21, 30.40, rundata.clawdata.t0, rundata.clawdata.tfinal])
 
 
     # Force the gauges to also record the wind and pressure fields
@@ -410,7 +407,6 @@ def setgeo(rundata):
         topo_file.read(GEBCO_path, topo_type=4)
         topo_file = topo_file.crop((-105.5, -34.5, -0.5, 45.5))
         topo_file.write(path=topo_path, topo_type=3)
-    topo_data.topofiles.append([3, topo_path])
     topo_data.topofiles.append([3, topo_path])
 
 
