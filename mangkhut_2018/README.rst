@@ -4,6 +4,8 @@
 Basic Example of Storm Surge from Typhoon Mangkhut
 =================================================
 
+.. note:: **Known issue (clawpack 5.15):** ``setrun.py`` imports ``Storm`` from ``clawpack.geoclaw.met.storm_Mangkhut``, a customized storm module that was never part of GeoClaw, so this example cannot run. It needs to be ported to the standard ``clawpack.geoclaw.met.storm.Storm``.
+
 This example contains the data and setup for running a storm surge forecast for
 Typhoon Mangkhut.  The example can be run via::
 

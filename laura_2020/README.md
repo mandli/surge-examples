@@ -2,6 +2,8 @@
 
 # Hurricane Laura 2020 Storm Report 
 
+> **Known issue (clawpack 5.15):** The topography path in `setrun.py` is hard-coded to another contributor's machine (`/home/michael/Desktop/Storm-Validation/Laura-2020/Data/Laura-2020-topo.asc`); point it at a local copy of that topography. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+
 This example contains the data and setup for running a storm surge forecast for Hurricane Laura in 2020. 
 
 ## Hurricane Ophelia: 

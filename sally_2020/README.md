@@ -1,5 +1,7 @@
 # Storm Report: Hurricane Sally AL192020
 
+> **Known issue (clawpack 5.15):** `setrun.py` expects `gebco_2022_n37.0_s20.0_w-96.0_e-70.0.asc`, `gauges.csv` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+
 The three files in this folder (setrun.py, setplot.py, and Makefile) are necessary to run Clawpack simulations of Hurricane Sally, which made landfall in September 2020.
 
 ## Table of Contents

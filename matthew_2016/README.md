@@ -1,6 +1,8 @@
 
 # Example of Storm Surge from Hurricane Matthew
 
+> **Known issue (clawpack 5.15):** `kml2slu.py` assigns through chained indexing (`df["lon 0"].iloc[i] = ...`), which has no effect under pandas 3 Copy-on-Write. The refinement regions therefore get no coordinates and `setrun.py` fails in `RuledRectangle`. The later topography downloads in `setrun.py` have not been checked.
+
 This example provides the data and Python code for running a simulation of Hurricane Matthew along the Eastern Seaboard. 
 Matthew made landfall approximately 30 miles northeast of Charleston, South Carolina, on October 8, 2016, as a Category 
 1 storm. The simulation models three days of the storm, beginning two days before landfall over South Carolina.

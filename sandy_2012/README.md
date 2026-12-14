@@ -1,4 +1,6 @@
 # Hurricane Sandy Storm Report (AL182012)
+
+> **Known issue (clawpack 5.15):** `setrun.py` expects `atlantic_1min.tt3`, `newyork_3s.tt3` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
 The folder contains an updated version of the code that simulates Hurricane Sandy.
 
 ## General Information About Hurricane Sandy

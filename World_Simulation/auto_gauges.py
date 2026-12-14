@@ -5,7 +5,7 @@ import os
 
 import numpy as np
 
-from clawpack.geoclaw.surge.storm import Storm
+from clawpack.geoclaw.met.storm import Storm
 import clawpack.clawutil as clawutil
 import clawpack.geoclaw.util
 from clawpack.geoclaw import topotools

@@ -12,7 +12,7 @@ import os
 import datetime
 
 import numpy as np
-from clawpack.geoclaw.surge.storm import Storm
+from clawpack.geoclaw.met.storm import Storm
 
 import clawpack.clawutil as clawutil
 
@@ -551,7 +551,7 @@ def setgeo(rundata):
 
 def set_storm(rundata):
 
-    data = rundata.surge_data
+    data = rundata.met_data
 
     # Source term controls - These are currently not respected
     data.wind_forcing = True
@@ -567,7 +567,8 @@ def set_storm(rundata):
     data.R_refine = [60.0e3,40e3,20e3]  # m
     
     # Storm parameters
-    data.storm_specification_type = "holland80" # Type of storm
+    data.storm_family = "parametric"
+    data.storm_subtype = "holland80"  # Holland 1980
     data.display_landfall_time = True
 
     # Storm type 1 - Idealized storm track

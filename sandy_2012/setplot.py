@@ -13,7 +13,7 @@ import clawpack.visclaw.gaugetools as gaugetools
 import clawpack.clawutil.data as clawutil
 import clawpack.amrclaw.data as amrclaw
 import clawpack.geoclaw.data as geodata
-import clawpack.geoclaw.surge.plot as surgeplot
+import clawpack.geoclaw.met.plot as surgeplot
 import clawpack.geoclaw.topotools as topotools
 import csv
 from clawpack.geoclaw.util import fetch_noaa_tide_data
@@ -41,7 +41,7 @@ def setplot(plotdata=None):
     clawdata.read(os.path.join(plotdata.outdir, 'claw.data'))
     physics = geodata.GeoClawData()
     physics.read(os.path.join(plotdata.outdir, 'geoclaw.data'))
-    surge_data = geodata.SurgeData()
+    surge_data = geodata.MetData()
     surge_data.read(os.path.join(plotdata.outdir, 'surge.data'))
     friction_data = geodata.FrictionData()
     friction_data.read(os.path.join(plotdata.outdir, 'friction.data'))

@@ -1,5 +1,7 @@
 # Hurricane Hugo Validation Study
 
+> **Known issue (clawpack 5.15):** `setrun.py` expects `atlantic.tt3` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+
 ## Introduction
 
 Hurricane Hugo was a category 5 storm that developed in the Atlantic during the

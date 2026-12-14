@@ -1,4 +1,6 @@
 # Example of Storm Surge from Hurricane Joaquin
+
+> **Known issue (clawpack 5.15):** `setrun.py` expects `atlantic_1min.tt3` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
 This example runs a simulation of Hurricane Joaquin from late September and early October 2015. Joaquin made landfall in the Bahamas in addition to passing close by Bermuda.
 
 Running `make all` will compile all the necessary code to run the simulation.

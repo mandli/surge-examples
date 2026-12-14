@@ -128,7 +128,7 @@ def storm_category(wind_speed):
     return category
 
 
-def extract_data(path, mask_dist=numpy.infty, mask_category=0):
+def extract_data(path, mask_dist=numpy.inf, mask_category=0):
 
     # Load the mat file and extract pertinent data
     import scipy.io

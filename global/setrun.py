@@ -16,7 +16,7 @@ import gzip
 
 import numpy
 
-import clawpack.geoclaw.surge.storm
+import clawpack.geoclaw.met.storm
 import clawpack.clawutil as clawutil
 
 
@@ -397,16 +397,11 @@ def setgeo(rundata):
         topo_data.topofiles.append([4, 1, 3, rundata.clawdata.t0,
                                     rundata.clawdata.tfinal, topo_file_name])
 
-    # == setfixedgrids.data values ==
-    rundata.fixed_grid_data.fixedgrids = []
-    # for fixed grids append lines of the form
-    # [t1,t2,noutput,x1,x2,y1,y2,xpoints,ypoints,\
-    #  ioutarrivaltimes,ioutsurfacemax]
 
     # ================
     #  Set Surge Data
     # ================
-    data = rundata.surge_data
+    data = rundata.met_data
 
     # Source term controls - These are currently not respected
     data.wind_forcing = True
@@ -420,19 +415,20 @@ def setgeo(rundata):
     data.R_refine = [60.0e3, 40e3, 20e3]
 
     # Storm parameters - Parameterized storm (Holland 1980)
-    data.storm_specification_type = 'holland80'  # (type 1)
+    data.storm_family = "parametric"
+    data.storm_subtype = "holland80"  # Holland 1980
 
     # Load only one storm for this case, refer to the run_storms.py script
     # to see how all (or some portion) of the entire ensemble can be run
     data.storm_file = os.path.abspath(os.path.join(os.getcwd(),
                                                    'storm_0040.storm'))
     if os.path.exists(data.storm_file):
-        storm = clawpack.geoclaw.surge.storm.Storm(data.storm_file,
-                                                   file_format="geoclaw")
+        storm = clawpack.geoclaw.met.storm.Storm(data.storm_file,
+                                                 file_format="geoclaw")
     else:
         path = os.path.expandvars(os.path.join("$DATA_PATH", "storms", "global",
                                                "Trial1_GB_dkipsl_rcp60cal.mat"))
-        storm = clawpack.geoclaw.surge.storm.load_emmanuel_storms(path)[6]
+        storm = clawpack.geoclaw.met.storm.load_emmanuel_storms(path)[6]
         storm.time_offset = storm.t[0]
         storm.write(data.storm_file)
 
@@ -456,7 +452,7 @@ def setgeo(rundata):
     # Region based friction - Set the entire domain iso-bath based friction
     data.friction_regions.append([rundata.clawdata.lower,
                                   rundata.clawdata.upper,
-                                  [numpy.infty, 0.0, -numpy.infty],
+                                  [numpy.inf, 0.0, -numpy.inf],
                                   [0.030, 0.022]])
 
     return rundata

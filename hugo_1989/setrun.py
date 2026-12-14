@@ -18,7 +18,7 @@ import gzip
 import numpy as np
 import pandas as pd
 
-from clawpack.geoclaw.surge.storm import Storm
+from clawpack.geoclaw.met.storm import Storm
 import clawpack.clawutil as clawutil
 import clawpack.geoclaw.units as units
 import clawpack.geoclaw.etopotools as etopotools
@@ -393,7 +393,7 @@ def setgeo(rundata):
     # ================
     #  Set Surge Data
     # ================
-    data = rundata.surge_data
+    data = rundata.met_data
 
     # Source term controls
     data.wind_forcing = True
@@ -407,7 +407,8 @@ def setgeo(rundata):
     data.R_refine = [60.0e3, 40e3, 20e3]
 
     # Storm parameters - Parameterized storm (Holland 1980)
-    data.storm_specification_type = 'holland80'  # (type 1)
+    data.storm_family = "parametric"
+    data.storm_subtype = "holland80"  # Holland 1980
     data.storm_file = os.path.expandvars(os.path.join(os.getcwd(),
                                          'hugo.storm'))
 
@@ -432,7 +433,9 @@ def setgeo(rundata):
     # Fill in max_wind_radius and storm radius 
     # Use willoughby instead for high latitude?
     def fill_max_wind_radius(t, storm):
-        n = np.argmin(np.abs(np.array(storm.t) - t))
+        # storm.t is a numpy datetime64 array (clawpack >= 5.15)
+        n = np.argmin(np.abs(np.asarray(storm.t, dtype="datetime64[s]")
+                             - np.datetime64(t, "s")))
         max_wind_radius = ( 218.3784
                 - 1.2014 * storm.max_wind_speed[n] 
                 + (storm.max_wind_speed[n] / 10.9884)**2 
@@ -460,7 +463,7 @@ def setgeo(rundata):
     # Entire domain
     data.friction_regions.append([rundata.clawdata.lower,
                                   rundata.clawdata.upper,
-                                  [np.infty, 0.0, -np.infty],
+                                  [np.inf, 0.0, -np.inf],
                                   [0.030, 0.022]])
 
     return rundata

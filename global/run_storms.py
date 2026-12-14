@@ -9,15 +9,15 @@ import sys
 import numpy
 import scipy.io
 
-import clawpack.geoclaw.surge.storm
+import clawpack.geoclaw.met.storm
 
 # from batch.habanero import HabaneroJob as Job
 # from batch.habanero import HabaneroBatchController as BatchController
 from batch import Job, BatchController
 
-import clawpack.geoclaw.surge.storm
+import clawpack.geoclaw.met.storm
 
-def load_emmanuel_storms(path, mask_dist=numpy.infty, mask_category=0, 
+def load_emmanuel_storms(path, mask_dist=numpy.inf, mask_category=0, 
                                location=None, t_offset=0.0):
     """Load storms from ensemble matlab file from Kerry Emmanuel
 
@@ -52,7 +52,7 @@ def load_emmanuel_storms(path, mask_dist=numpy.infty, mask_category=0,
         m = len(lon[n].nonzero()[0])
 
         # Construct storm
-        storm = clawpack.geoclaw.surge.storm.Storm()
+        storm = clawpack.geoclaw.met.storm.Storm()
         storm.t = 0.0
 
          # 'time': [datetime.datetime(year[0, n],
@@ -122,7 +122,7 @@ class StormJob(Job):
         self.rundata.clawdata.output_times.append(tfinal)
 
         # Modify storm data
-        surge_data = self.rundata.surge_data
+        surge_data = self.rundata.met_data
         base_path = os.path.expandvars(os.path.join("$DATA_PATH", "storms",
                                                     "global", "storms"))
         surge_data.storm_file = os.path.join(base_path,
@@ -131,7 +131,7 @@ class StormJob(Job):
         self.storm.time_offset = storm.t[0]
 
         print("Writing out GeoClaw storms...")
-        self.storm.write(self.rundata.surge_data.storm_file)
+        self.storm.write(self.rundata.met_data.storm_file)
 
         # TODO:  Figure out how to add gauges relative to storm track.  Probably
         #        need to limit these and perhaps detect landfall?

@@ -8,7 +8,7 @@ import datetime
 import numpy as np
 
 import batch.batch
-from clawpack.geoclaw.surge.storm import Storm
+from clawpack.geoclaw.met.storm import Storm
 import clawpack.clawutil as clawutil
 
 scratch_dir = os.path.join(os.environ["CLAW"], 'geoclaw', 'scratch')
@@ -60,7 +60,7 @@ class SandyJob(batch.batch.Job):
         r""""""
 
         # Assume that we are in the data directory
-        data = self.rundata.surge_data
+        data = self.rundata.met_data
         data_path = os.getcwd()
         data.storm_file = os.path.join(data_path, f"{self.prefix}.storm")
 

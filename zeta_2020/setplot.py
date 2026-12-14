@@ -16,7 +16,7 @@ import clawpack.amrclaw.data as amrclaw
 import clawpack.geoclaw.data as geodata
 import clawpack.geoclaw.util
 
-import clawpack.geoclaw.surge.plot as surgeplot
+import clawpack.geoclaw.met.plot as surgeplot
 
 try:
     from setplotfg import setplotfg
@@ -40,7 +40,7 @@ def setplot(plotdata=None):
     clawdata.read(os.path.join(plotdata.outdir, 'claw.data'))
     physics = geodata.GeoClawData()
     physics.read(os.path.join(plotdata.outdir, 'geoclaw.data'))
-    surge_data = geodata.SurgeData()
+    surge_data = geodata.MetData()
     surge_data.read(os.path.join(plotdata.outdir, 'surge.data'))
     friction_data = geodata.FrictionData()
     friction_data.read(os.path.join(plotdata.outdir, 'friction.data'))
@@ -76,7 +76,7 @@ def setplot(plotdata=None):
 
 
     import gzip
-    from clawpack.geoclaw.surge.storm import Storm
+    from clawpack.geoclaw.met.storm import Storm
     from clawpack.clawutil import data
 
 
@@ -110,7 +110,7 @@ def setplot(plotdata=None):
         #                                                         1: 'blue',
         #                                                         0: 'black',
         #                                                         -1: 'gray'})
-        surgeplot.add_track(zeta, axes, intensity=True)
+        zeta.plot(axes, categorization="NHC")
         surge_afteraxes(cd)
 
 

@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 
 import batch.batch
 import clawpack.pyclaw.gauges
-import clawpack.geoclaw.surge.plot as surgeplot
+import clawpack.geoclaw.met.plot as surgeplot
 
 days2seconds = lambda days: days * 60.0**2 * 24.0
 

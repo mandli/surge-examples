@@ -22,7 +22,7 @@ import numpy as np
 
 import clawpack.clawutil as clawutil
 import clawpack.geoclaw.units as units
-from clawpack.geoclaw.surge.storm_Mangkhut import Storm
+from clawpack.geoclaw.met.storm_Mangkhut import Storm
 
 # Function solving the outer-region equation.
 def solve_outer_region(r0, chi, f, v0=0, num=0):
@@ -637,16 +637,11 @@ def setgeo(rundata):
                                 rundata.clawdata.tfinal,
                                 topo_path])
 
-    # == setfixedgrids.data values ==
-    rundata.fixed_grid_data.fixedgrids = []
-    # for fixed grids append lines of the form
-    # [t1,t2,noutput,x1,x2,y1,y2,xpoints,ypoints,\
-    #  ioutarrivaltimes,ioutsurfacemax]
 
     # ================
     #  Set Surge Data
     # ================
-    data = rundata.surge_data
+    data = rundata.met_data
 
     # Source term controls - These are currently not respected
     data.wind_forcing = True
@@ -660,7 +655,8 @@ def setgeo(rundata):
     data.R_refine = [60.0e3, 40e3, 20e3]
 
     # Storm parameters - Parameterized storm (Holland 1980)
-    data.storm_specification_type = 'holland80'  # (type 1)
+    data.storm_family = "parametric"
+    data.storm_subtype = "holland80"  # Holland 1980
     data.storm_file = os.path.expandvars(os.path.join(os.getcwd(),
                                          'mangkhut.storm'))
 

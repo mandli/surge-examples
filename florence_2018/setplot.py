@@ -20,7 +20,7 @@ import clawpack.clawutil.data
 import clawpack.amrclaw.data
 import clawpack.geoclaw.data
 
-import clawpack.geoclaw.surge.plot as surge
+import clawpack.geoclaw.met.plot as surge
 import clawpack.visclaw.gaugetools as gaugetools
  
 import requests
@@ -48,7 +48,7 @@ def setplot(plotdata):
     clawdata.read(os.path.join(plotdata.outdir,'claw.data'))
     physics = clawpack.geoclaw.data.GeoClawData()
     physics.read(os.path.join(plotdata.outdir,'geoclaw.data'))
-    surge_data = clawpack.geoclaw.data.SurgeData()
+    surge_data = clawpack.geoclaw.data.MetData()
     surge_data.read(os.path.join(plotdata.outdir,'surge.data'))
     friction_data = clawpack.geoclaw.data.FrictionData()
     friction_data.read(os.path.join(plotdata.outdir,'friction.data'))

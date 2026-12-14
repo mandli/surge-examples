@@ -1,5 +1,7 @@
 # Hurricane Gustav (aal072008)
 
+> **Known issue (clawpack 5.15):** `setrun.py` expects `new_orleans.asc` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+
 ### Instructions to Run
 1. Download setrun.py, setplot.py, and Makefile
 2. Navigate to the directory of interest

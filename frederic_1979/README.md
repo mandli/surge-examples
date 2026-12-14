@@ -1,6 +1,8 @@
 
 # Hurricane Frederic:
 
+> **Known issue (clawpack 5.15):** `setrun.py` expects `HurdatData.txt` (see *Storm data* below) and `mobile_bay.asc` in `$CLAW/geoclaw/scratch`; neither is downloaded or provided. Without them `setrun.py` fails.
+
 Hurricane Frederic, a category 4 hurricane at its peak, formed as a tropical depression on August 29, 1979, in the Caribbean. It traveled northwards over the Caribbean islands, making landfall on the Gulf coast. On September 12, 1979, Frederic made landfall on Dauphin Island, AL near Mobile, AL. The storm brought sustained winds of 215 km/h and a minimum pressure of 943 mbar. After landfall, Frederic continued on a northeastern path but weakened and merged with an extratropical cyclone. It lightly affected the Mid-Atlantic and New England states before finally ending in Quebec, Canada. Over the course of its lifespan, Frederic caused over $2.3 billion in damages and lead to the evacuation of over 500,000 people making it the costliest storm and the largest evacuation the US had experienced up to that point. Fortunately, only 5 deaths were caused as a direct result of the storm.
 Sources:
 https://www.weather.gov/mob/frederic

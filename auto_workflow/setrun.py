@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy
 from numpy import ma # masked arrays
 
-from clawpack.geoclaw.surge.storm import Storm
+from clawpack.geoclaw.met.storm import Storm
 from clawpack.geoclaw import topotools, marching_front
 from clawpack.amrclaw import region_tools
 from clawpack.amrclaw.data import FlagRegion
@@ -493,16 +493,11 @@ def setgeo(rundata):
     topo_path = os.path.join(scratch_dir, 'gulf_caribbean.tt3')
     topo_data.topofiles.append([3, topo_path])
 
-    # == setfixedgrids.data values ==
-    rundata.fixed_grid_data.fixedgrids = []
-    # for fixed grids append lines of the form
-    # [t1,t2,noutput,x1,x2,y1,y2,xpoints,ypoints,\
-    #  ioutarrivaltimes,ioutsurfacemax]
 
     # ================
     #  Set Surge Data
     # ================
-    data = rundata.surge_data
+    data = rundata.met_data
 
     # Source term controls
     data.wind_forcing = True
@@ -516,7 +511,8 @@ def setgeo(rundata):
     data.R_refine = [60.0e3, 40e3, 20e3]
 
     # Storm parameters - Parameterized storm (Holland 1980)
-    data.storm_specification_type = 'holland80'  # (type 1)
+    data.storm_family = "parametric"
+    data.storm_subtype = "holland80"  # Holland 1980
     data.storm_file = os.path.expandvars(os.path.join(os.getcwd(),
                                          'auto.storm'))
 
@@ -552,17 +548,17 @@ def setgeo(rundata):
     # Entire domain
     data.friction_regions.append([rundata.clawdata.lower,
                                   rundata.clawdata.upper,
-                                  [numpy.infty, 0.0, -numpy.infty],
+                                  [numpy.inf, 0.0, -numpy.inf],
                                   [0.030, 0.022]])
 
     # Texas gulf coast
     data.friction_regions.append([(-99.2, 26.4), (-94.2, 30.4),
-                                  [numpy.infty, -10.0, -200.0, -numpy.infty],
+                                  [numpy.inf, -10.0, -200.0, -numpy.inf],
                                   [0.030, 0.012, 0.022]])    
     
     # La-Tex Shelf
     # data.friction_regions.append([(-98, 25.25), (-90, 30),
-    #                              [numpy.infty, -10.0, -200.0, -numpy.infty],
+    #                              [numpy.inf, -10.0, -200.0, -numpy.inf],
     #                              [0.030, 0.012, 0.022]])
 
     return rundata

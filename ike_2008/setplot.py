@@ -9,6 +9,7 @@ function setplot is called to set the plot parameters.
 
 article = False
 
+import itertools
 import os
 
 import numpy
@@ -46,7 +47,7 @@ import clawpack.clawutil.data as clawutil
 import clawpack.amrclaw.data as amrclaw
 import clawpack.geoclaw.data as geodata
 
-import clawpack.geoclaw.surge.plot as surge
+import clawpack.geoclaw.met.plot as surge
 
 try:
     from setplotfg import setplotfg
@@ -155,7 +156,7 @@ def setplot(plotdata):
     plotdata.clearfigures()  # clear any old figures,axes,items data
     plotdata.format = 'binary'
 
-    fig_num_counter = surge.figure_counter()
+    fig_num_counter = itertools.count(1)
 
     # Load data from output
     clawdata = clawutil.ClawInputData(2)
@@ -164,7 +165,7 @@ def setplot(plotdata):
     amrdata.read(os.path.join(plotdata.outdir,'amr.data'))
     physics = geodata.GeoClawData()
     physics.read(os.path.join(plotdata.outdir,'geoclaw.data'))
-    surge_data = geodata.SurgeData()
+    surge_data = geodata.MetData()
     surge_data.read(os.path.join(plotdata.outdir,'surge.data'))
     friction_data = geodata.FrictionData()
     friction_data.read(os.path.join(plotdata.outdir,'friction.data'))
@@ -235,7 +236,7 @@ def setplot(plotdata):
     #  Surface
     #
     plotfigure = plotdata.new_plotfigure(name='Surface - Entire Domain', 
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = True
 
     # Set up for axes in this figure:
@@ -249,7 +250,7 @@ def setplot(plotdata):
     surge.add_surface_elevation(plotaxes, plot_type='contourf', 
                                                contours=surface_contours,
                                                shrink=gulf_shrink)
-    surge.add_land(plotaxes,topo_min=-10.0,topo_max=5.0)
+    surge.add_land(plotaxes, bounds=[-10.0, 5.0])
     # surge.add_bathy_contours(plotaxes)
     if article:
         plotaxes.plotitem_dict['surface'].add_colorbar = False
@@ -261,7 +262,7 @@ def setplot(plotdata):
     #  Water Speed
     #
     plotfigure = plotdata.new_plotfigure(name='Currents - Entire Domain',  
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = True
 
     # Set up for axes in this figure:
@@ -289,7 +290,7 @@ def setplot(plotdata):
     # Friction field
     #
     plotfigure = plotdata.new_plotfigure(name='Friction',
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = friction_data.variable_friction and True
 
     def friction_after_axes(cd):
@@ -326,7 +327,7 @@ def setplot(plotdata):
     # Surface
     #
     plotfigure = plotdata.new_plotfigure(name='Surface - LaTex Shelf', 
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = True
     if article:
         plotfigure.kwargs = {'figsize':(8,2.7)}#, 'facecolor':'none'}
@@ -368,7 +369,7 @@ def setplot(plotdata):
     # Water Speed
     #
     plotfigure = plotdata.new_plotfigure(name='Currents - LaTex Shelf',  
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = True
     if article:
         plotfigure.kwargs = {'figsize':(8,2.7)}#, 'facecolor':'none'}
@@ -418,7 +419,7 @@ def setplot(plotdata):
     # Surface Elevations
     #
     plotfigure = plotdata.new_plotfigure(name='Surface - Houston/Galveston',  
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = True
     # if article:
     #     plotfigure.kwargs['figsize'] = 
@@ -453,7 +454,7 @@ def setplot(plotdata):
     # Water Speed
     #
     plotfigure = plotdata.new_plotfigure(name='Currents - Houston/Galveston',  
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = True
 
     # Set up for axes in this figure:
@@ -485,7 +486,7 @@ def setplot(plotdata):
     
     # Pressure field
     plotfigure = plotdata.new_plotfigure(name='Pressure',  
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = surge_data.pressure_forcing and True
     
     plotaxes = plotfigure.new_plotaxes()
@@ -500,7 +501,7 @@ def setplot(plotdata):
     
     # Wind field
     plotfigure = plotdata.new_plotfigure(name='Wind Speed', 
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = surge_data.wind_forcing and True
     
     plotaxes = plotfigure.new_plotaxes()
@@ -587,7 +588,7 @@ def setplot(plotdata):
         plt.title("Gauge Locations")
 
     plotfigure = plotdata.new_plotfigure(name='Gauge Locations',  
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = True
 
     # Set up for axes in this figure:
@@ -620,7 +621,7 @@ def setplot(plotdata):
     # Water Velocity Components
     #
     plotfigure = plotdata.new_plotfigure(name='Velocity Components - Entire Domain',  
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = False
 
     # X-Component
@@ -669,7 +670,7 @@ def setplot(plotdata):
     # Depth
     # 
     plotfigure = plotdata.new_plotfigure(name='Depth - Entire Domain', 
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = False
 
     # Set up for axes in this figure:
@@ -692,7 +693,7 @@ def setplot(plotdata):
     
     # Surge field
     plotfigure = plotdata.new_plotfigure(name='Surge Field', 
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = ((surge_data.wind_forcing or surge_data.pressure_forcing) 
                         and False)
     
@@ -717,7 +718,7 @@ def setplot(plotdata):
     surge.add_land(plotaxes)
 
     plotfigure = plotdata.new_plotfigure(name='Friction/Coriolis Source', 
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = False
     
     plotaxes = plotfigure.new_plotaxes()

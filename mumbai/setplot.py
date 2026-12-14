@@ -9,6 +9,7 @@ function setplot is called to set the plot parameters.
 
 article = False
 
+import itertools
 import os
 
 import numpy
@@ -46,7 +47,7 @@ import clawpack.clawutil.data as clawutil
 import clawpack.amrclaw.data as amrclaw
 import clawpack.geoclaw.data as geodata
 
-import clawpack.geoclaw.surge.plot as surge
+import clawpack.geoclaw.met.plot as surge
 
 try:
     from setplotfg import setplotfg
@@ -80,7 +81,7 @@ def setplot(plotdata):
     plotdata.clearfigures()  # clear any old figures,axes,items data
     plotdata.format = 'binary'
 
-    fig_num_counter = surge.figure_counter()
+    fig_num_counter = itertools.count(1)
 
     # Load data from output
     clawdata = clawutil.ClawInputData(2)
@@ -89,7 +90,7 @@ def setplot(plotdata):
     amrdata.read(os.path.join(plotdata.outdir,'amr.data'))
     physics = geodata.GeoClawData()
     physics.read(os.path.join(plotdata.outdir,'geoclaw.data'))
-    surge_data = geodata.SurgeData()
+    surge_data = geodata.MetData()
     surge_data.read(os.path.join(plotdata.outdir,'surge.data'))
     friction_data = geodata.FrictionData()
     friction_data.read(os.path.join(plotdata.outdir,'friction.data'))
@@ -169,7 +170,7 @@ def setplot(plotdata):
         #  Surface
         #
         plotfigure = plotdata.new_plotfigure(name='Surface - %s' % name, 
-                                             figno=fig_num_counter.get_counter())
+                                             figno=next(fig_num_counter))
         plotfigure.show = True
 
         # Set up for axes in this figure:
@@ -184,7 +185,7 @@ def setplot(plotdata):
                                                bounds=surface_limits)
         # surge.add_surface_elevation(plotaxes, plot_type='contourf', 
         #                                        contours=surface_contours)
-        surge.add_land(plotaxes,topo_min=-10.0,topo_max=5.0)
+        surge.add_land(plotaxes, bounds=[-10.0, 5.0])
         surge.add_bathy_contours(plotaxes)    
 
         if article:
@@ -198,7 +199,7 @@ def setplot(plotdata):
         #  Water Speed
         #
         plotfigure = plotdata.new_plotfigure(name='Currents - %s' % name,  
-                                             figno=fig_num_counter.get_counter())
+                                             figno=next(fig_num_counter))
         plotfigure.show = True
 
         # Set up for axes in this figure:
@@ -218,7 +219,7 @@ def setplot(plotdata):
             add_custom_colorbar_ticks_to_axes(plotaxes, 'speed', speed_ticks, speed_labels)
 
         # Land
-        surge.add_land(plotaxes,topo_min=-10.0,topo_max=5.0)
+        surge.add_land(plotaxes, bounds=[-10.0, 5.0])
 
         plotaxes.plotitem_dict['speed'].amr_patchedges_show = region_data[2]
         plotaxes.plotitem_dict['land'].amr_patchedges_show = region_data[2]
@@ -227,7 +228,7 @@ def setplot(plotdata):
     # Friction field
     #
     plotfigure = plotdata.new_plotfigure(name='Friction',
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = friction_data.variable_friction and False
 
     def friction_after_axes(cd):
@@ -254,7 +255,7 @@ def setplot(plotdata):
     for i in range(2):
         # Pressure field
         plotfigure = plotdata.new_plotfigure(name='Pressure %s' % label[i],  
-                                             figno=fig_num_counter.get_counter())
+                                             figno=next(fig_num_counter))
         plotfigure.show = surge_data.pressure_forcing and True
         
         plotaxes = plotfigure.new_plotaxes()
@@ -271,7 +272,7 @@ def setplot(plotdata):
         
         # Wind field
         plotfigure = plotdata.new_plotfigure(name='Wind Speed %s' % label[i], 
-                                             figno=fig_num_counter.get_counter())
+                                             figno=next(fig_num_counter))
         plotfigure.show = surge_data.wind_forcing and True
         
         plotaxes = plotfigure.new_plotaxes()
@@ -300,7 +301,7 @@ def setplot(plotdata):
         plt.title("Gauge Locations")
 
     plotfigure = plotdata.new_plotfigure(name='Gauge Locations',  
-                                         figno=fig_num_counter.get_counter())
+                                         figno=next(fig_num_counter))
     plotfigure.show = True
 
     # Set up for axes in this figure:

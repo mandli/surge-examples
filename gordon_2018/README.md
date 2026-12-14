@@ -1,4 +1,6 @@
 # Tropical Storm Gordon Report (AL072018)
+
+> **Known issue (clawpack 5.15):** `setrun.py` expects `North45_South0_West-105._East-35.tt3` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. (`michael_2018/setrun.py` shows how to build an equivalent file from GEBCO.) The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
 This example contains the data and Python code to run a storm surge simulation for Storm Gordon.
 
 ## Storm Gordon

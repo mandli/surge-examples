@@ -444,11 +444,6 @@ def setgeo(rundata):
     # for qinit perturbations, append lines of the form: (<= 1 allowed for now!)
     #   [minlev, maxlev, fname]
 
-    # == setfixedgrids.data values ==
-    rundata.fixed_grid_data.fixedgrids = []
-    # for fixed grids append lines of the form
-    # [t1,t2,noutput,x1,x2,y1,y2,xpoints,ypoints,\
-    #  ioutarrivaltimes,ioutsurfacemax]
 
     return rundata
     # end of function setgeo
@@ -457,11 +452,9 @@ def setgeo(rundata):
 
 def set_storm(rundata):
 
-    data = rundata.surge_data
+    data = rundata.met_data
 
     # Physics parameters
-    data.rho_air = 1.15
-    data.ambient_pressure = 101.3e3 # Nominal atmos pressure
 
     # Source term controls - These are currently not respected
     data.wind_forcing = True
@@ -477,8 +470,8 @@ def set_storm(rundata):
     data.R_refine = [60.0e3,40e3,20e3]  # m
     
     # Storm parameters
-    data.storm_type = 1 # Type of storm
-    data.landfall = days2seconds(landfall.days) + landfall.seconds
+    data.storm_family = "parametric"
+    data.storm_subtype = "holland80"  # Holland 1980
     data.display_landfall_time = True
 
     # Storm type 1 - Idealized storm track
@@ -501,7 +494,7 @@ def set_friction(rundata):
     # Entire domain
     data.friction_regions.append([rundata.clawdata.lower, 
                                   rundata.clawdata.upper,
-                                  [np.infty,0.0,-np.infty],
+                                  [np.inf,0.0,-np.inf],
                                   [0.030, 0.022]])
 
     return rundata

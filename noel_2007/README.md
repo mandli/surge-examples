@@ -1,5 +1,7 @@
 ## Hurricane Noel Storm Surge Example
 
+> **Known issue (clawpack 5.15):** `setrun.py` expects `topo_for_noel.tt3` in the run directory (or `$DATA_DIR`), which this example does not provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+
 
 # Hurricane Noel:
 The sixth storm of the 2007 hurricane season, Hurricane Noel, formed on October 27, 2007 and traveled from the Caribbean islands across the Atlantic to Newfoundland. On October 28th, it became a tropical storm and made landfall near Jacmel, Haiti on October 29th. It moved North towards the Dominican Republic, then Southwest into Cuba and made landfall again near Guardalavaca, Cuba. It turned North towards the Bahamas and became classified as a Hurricane on November 1st. It then became an extratropical cyclone and weakened as it went up to Newfoundland until it merged with another extratropical storm. This storm was the deadliest of the 2007 Hurricane season, with a total of 163 deaths and 59 missing, most of them from the Dominican Republic and Haiti. 

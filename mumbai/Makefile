@@ -20,8 +20,11 @@ SETPLOT_FILE = setplot.py      # File containing function to set plots
 PLOTDIR = _plots               # Directory for plots
 
 # Environment variable FC should be set to fortran compiler, e.g. gfortran
-FFLAGS += -DNETCDF -lnetcdff -I$(NETCDF4_DIR)/include -L$(NETCDF4_DIR)/lib
-LFLAGS += -fopenmp -L$(NETCDF4_DIR)/lib -lnetcdff
+# GeoClaw reads netCDF topography here, so build with netCDF support
+# (NETCDF_FFLAGS/NETCDF_LFLAGS are detected in clawutil's Makefile.common)
+FFLAGS += -DNETCDF $(NETCDF_FFLAGS)
+LFLAGS += $(FFLAGS) $(NETCDF_LFLAGS)
+
 # ---------------------------------
 # package sources for this program:
 # ---------------------------------

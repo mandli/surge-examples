@@ -18,7 +18,7 @@ import numpy as np
 import clawpack.clawutil.data as data
 import clawpack.geoclaw.topotools as topotools
 import clawpack.geoclaw.etopotools as etopotools
-from clawpack.geoclaw.surge.storm import Storm
+from clawpack.geoclaw.met.storm import Storm
 
 #                           days   s/hour    hours/day
 days2seconds = lambda days: days * 60.0**2 * 24.0
@@ -411,8 +411,10 @@ def setgeo(rundata):
     # Fetch topography if needed
     # topo_files = get_topo()
 
-    scratch_dir = os.path.join(os.environ['CLAW'], 'geoclaw', 'scratch')
-    topo_data.topofiles.append([4, os.path.join(scratch_dir, "gulf.nc")])
+    topo_path = os.path.join(os.environ["DATA_PATH"], "topography", "GEBCO")
+    topo_data.topofiles.append([4, os.path.join(topo_path, "GEBCO_2025.nc")])
+    # scratch_dir = os.path.join(os.environ['CLAW'], 'geoclaw', 'scratch')
+    # topo_data.topofiles.append([4, os.path.join(scratch_dir, "gulf.nc")])
 
     # for topo_file in topo_files:
     #     topo_data.topofiles.append([4, 1, 5,
@@ -436,7 +438,7 @@ def setgeo(rundata):
 
 def set_storm(rundata):
 
-    data = rundata.surge_data
+    data = rundata.met_data
 
     # Source term controls - These are currently not respected
     data.wind_forcing = True
@@ -447,15 +449,13 @@ def set_storm(rundata):
     data.wind_refine = [20.0, 40.0, 60.0]
     data.R_refine = [60.0e3, 40e3, 20e3]
 
-    # Storm parameters - Storm Type 1 is Holland parameterized
-    data.storm_type = 1
+    # Storm parameters - Holland (1980) parameterized storm
+    data.storm_family = "parametric"
+    data.storm_subtype = "holland80"
     data.display_landfall_time = True
 
     # Fetch storm track if needed
     storm_file = get_storm_track()
-
-    # Storm type 1 - Idealized storm track
-    data.storm_specification_type = "holland80" # Set type of storm field
     data.storm_file = storm_file
 
     return data

@@ -1,5 +1,7 @@
 # Storm Report: Hurricane Zeta AL282020
 
+> **Known issue (clawpack 5.15):** `setrun.py` expects `gebco_2022_n45.0_s12.0_w-100.0_e-55.0.asc`, `gauges_final.csv` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+
 This folder contains two python (setrun.py and setplot.py) and one Makefile to run Clawpack simulations of the behavior of Hurricane Zeta in October 2020. Clawpack requires python (python3), a fortran compiler, and some environment variables set. Detailed instructions can be found here: https://www.clawpack.org/installing.html
 
 ## Table of Contents

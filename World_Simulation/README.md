@@ -1,5 +1,7 @@
 # World Simulation
 
+> **Known issue (clawpack 5.15):** `setrun.py` imports `auto_gauges_world`, which is not in this repository (only `auto_gauges.py` is), so this example cannot run.
+
 
 Purpose: see if GeoClaw could handle a storm with the topography of world.
 

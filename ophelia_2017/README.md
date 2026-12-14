@@ -2,6 +2,8 @@
 
 # Hurricane Ophelia Storm Report 
 
+> **Known issue (clawpack 5.15):** The topography path in `setrun.py` is hard-coded to another contributor's machine (`/home/socoyjonathan/clawpack_src/clawpack-v5.7.1/geoclaw/topograpy/topography.asc`); point it at a local copy of that topography. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+
 This example contains the data and setup for running a storm surge forecast for Hurricane Ophelia. 
 
 ## Hurricane Ophelia: 
