@@ -16,9 +16,9 @@ Storm data file automatically downloads from https://ftp.nhc.noaa.gov/atcf/archi
 
 ## Gauges
 
-The functions `fetch_noaa_tide_data()` (from `clawpack.geoclaw.util`) and `fetch_usgs_gauge_data()` (in setplot.py) fetch data for gauges 1-6 from https://tidesandcurrents.noaa.gov/map/ and data for gauges 7-8 from https://maps.waterdata.usgs.gov/mapper/index.html, respectively. Gauge data will download to `$CLAW/geoclaw/scratch`. All data points lie between the time period 9/12/2018 - 9/16/2018. 
+The functions `fetch_noaa_tide_data()` and `fetch_usgs_gauge_data()` from `clawpack.geoclaw.util` fetch data for gauges 1-6 from NOAA CO-OPS (https://tidesandcurrents.noaa.gov/map/) and for gauges 7-8 from the USGS Water Data API (https://api.waterdata.usgs.gov/), respectively. Gauge data will download to `$CLAW/geoclaw/scratch`. All data points lie between the time period 9/12/2018 - 9/16/2018. 
 
-USGS water level data is referenced to vertical datum NAVD88. For consistency, this example sets NOAA data to reference to NAVD88 as well.  
+NOAA data are requested relative to NAVD88. Gauge 8 (Trent River, parameter 62620) is also relative to NAVD88, but gauge 7 (Pamlico River, parameter 00065) is gage height, measured above the gage's local datum. The USGS site record gives the altitude of the gage as -1.0 ft NAVD88, which is normally its gage datum, so gauge 7's observations would plot about 0.3 m higher than the same levels relative to NAVD88. The values are plotted unadjusted, and `fetch_usgs_gauge_data()` warns about the mismatch.
 
 *Note:* Tide levels are subtracted from NOAA gauge water levels before plotting, but no tide data is available for USGS gauges. The area surrounding gauge 7 and 8 has very little tidal influence, so the observed water levels should be only minimally disturbed by tides.   
 

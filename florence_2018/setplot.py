@@ -6,8 +6,6 @@ function setplot is called to set the plot parameters.
     
 """
 import os
-import io
-import urllib.request
 
 import numpy as np
 import matplotlib
@@ -15,7 +13,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 import datetime
 
-from clawpack.geoclaw.util import fetch_noaa_tide_data
+from clawpack.geoclaw.util import fetch_noaa_tide_data, fetch_usgs_gauge_data
 import clawpack.clawutil.data
 import clawpack.amrclaw.data
 import clawpack.geoclaw.data
@@ -23,10 +21,7 @@ import clawpack.geoclaw.data
 import clawpack.geoclaw.met.plot as surge
 import clawpack.visclaw.gaugetools as gaugetools
  
-import requests
-import xml.etree.ElementTree as ET 
 
-import urllib.parse
 
 
 try:
@@ -331,135 +326,6 @@ def setplot(plotdata):
     begin_date = datetime.datetime(2018, 9, 12 )
     end_date = datetime.datetime(2018, 9, 16) 
     
-    def fetch_usgs_gauge_data(station, begin_date, end_date, parameter, cache_dir=None, verbose=True):
-    
-        '''Fetch gauge water levels at given USGS site.
-
-        More details about the USGS web service and parameter filters 
-        can be found here: 
-            
-            https://waterservices.usgs.gov/rest/IV-Service.html
-
-        A complete list of parameter codes and descriptions can be found
-        here:
-            
-            https://help.waterdata.usgs.gov/parameter_cd?group_cd=PHY
-
-        Retrieved data is cached in the Geoclaw scratch directory by default,
-        located at:
-            
-            $CLAW/geoclaw/scratch
-
-        :Required Arguments:
-            - station (string): site ID (length may vary)
-            - begin_date (datetime): start of date/time range of retrieval
-            - end_date (datetime): end of date/time range of retrieval
-            - parameter (string): 5-character parameter code
-        
-        :Optional Arguments:
-            - cache_dir (string): alternative directory to use for caching data
-            - verbose (bool): whether to ouput informational messages
-
-        :Returns:
-            - date_time (tuple): times corresponding to retrieved data
-            - water_level (tuple): water level at each time
-        '''
-
-        feet2meters = lambda feet: feet * 0.3048
-
-        #use geoclaw scratch directory for caching by default
-        if cache_dir is None:
-            if 'CLAW' not in os.environ:
-                raise ValueError('CLAW environment variable not set')
-            claw_dir = os.environ['CLAW']
-            cache_dir = os.path.join(claw_dir, 'geoclaw', 'scratch')   
-
-        def fetch(parameter):
-            usgs_params = {
-            'sites': station,
-            'format': 'waterml,2.0',
-            'startDT': begin_date.isoformat(),
-            'endDT': end_date.isoformat(),
-            'parameterCd': parameter # parameter code
-            }
-            
-            cache_path = get_cache_path(parameter)
-            
-            # use cached data if available
-            if os.path.exists(cache_path):
-                if verbose:
-                    print('Using cached {} data for station {}'.format(
-                            parameter, station))
-                return parse(cache_path)
-            
-            # otherwise, retrieve data from USGS and cache it
-            if verbose:
-                print('Fetching {} data from USGS for station {}'.format(
-                        parameter, station))
-            params = urllib.parse.urlencode(usgs_params)
-            full_url = 'http://waterservices.usgs.gov/nwis/iv/?%s' % params
-            
-            # create response object from url 
-            resp = requests.get(full_url)
-            
-            # check HTTP status code and raise exception if unsuccessful
-            resp.raise_for_status()   
-            
-            xml_content = resp.content
-            
-            # cache response content
-            save_to_cache(cache_path, xml_content)
-            
-            return parse(cache_path)
-        
-        def get_cache_path(parameter):
-            cache_date_fmt = '%Y%m%d%H%M'
-            filename = '{}_{}.xml'.format(begin_date.strftime(cache_date_fmt),
-                                    end_date.strftime(cache_date_fmt))
-            abs_cache_dir = os.path.abspath(cache_dir)
-
-            return os.path.join(abs_cache_dir, 'USGS', parameter, station, filename)
-
-        def save_to_cache(cache_path, data):
-            # make parent directories if they do not exist
-            parent_dir = os.path.dirname(cache_path)
-            if not os.path.exists(parent_dir):
-                os.makedirs(parent_dir)
-
-            # write data to cache file
-            with open(cache_path, 'wb') as cache_file:
-                cache_file.write(data)
-        
-        def parse(data): 
-            # create ElementTree object
-            tree = ET.parse(data)
-
-            namespaces = {'wm12': 'http://www.opengis.net/waterml/2.0'}
-
-            # return root as Element object
-            root = tree.getroot()
-
-            times = []
-            values = []
-            
-            # find data from subelements and store into lists
-            for MeasurementTVP in root.findall('.//wm12:MeasurementTVP', namespaces):
-                time = MeasurementTVP.find('wm12:time', namespaces).text
-                date_time = np.datetime64(time[0:19])
-                #seconds_rel_landfall = (date_time - landfall_time) / np.timedelta64(1, 's')
-                times.append(date_time)
-        
-                value = MeasurementTVP.find('wm12:value', namespaces).text
-                value_in_m = feet2meters(float(value))
-                values.append(value_in_m)       
-            
-            return tuple(times), tuple(values)
-        
-        # fetch with parameter code for surface height
-        date_time, water_level = fetch(parameter) 
-        
-        return date_time, water_level        
-    
 # need to uncomment this function if you want to compare with real data from NOAA/USGS
     def get_actual_water_levels(station_id, gauge_source, parameter_code):
         # Fetch water levels and tide predictions for given station
@@ -470,8 +336,8 @@ def setplot(plotdata):
             water_level -= tide
         
         elif gauge_source == 'USGS':
-            date_time, water_level = fetch_usgs_gauge_data(station_id, 
-                    begin_date, end_date, parameter_code)
+            date_time, water_level = fetch_usgs_gauge_data(station_id,
+                    begin_date, end_date, parameter=parameter_code)
         
         # Calculate times relative to landfall
         seconds_rel_landfall = (date_time - landfall_time) / np.timedelta64(1, 's')
