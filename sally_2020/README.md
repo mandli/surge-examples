@@ -1,6 +1,6 @@
 # Storm Report: Hurricane Sally AL192020
 
-> **Known issue (clawpack 5.15):** `setrun.py` expects `gebco_2022_n37.0_s20.0_w-96.0_e-70.0.asc`, `gauges.csv` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `setrun.py` uses `gebco_2022_n37.0_s20.0_w-96.0_e-70.0.asc` from `$DATA_PATH/topography` when it exists. If it is not there, `setrun.py` builds a stand-in from NOAA's ETOPO 2022 (30 arc-second, coarsened to 1 arc-minute) the first time it runs, and caches it in `$CLAW/geoclaw/scratch`. The original GEBCO 2022 grid is not included here; it can be downloaded for that extent from https://download.gebco.net/ and placed under `$DATA_PATH/topography`. The gauge list `gauges.csv` ships with this example.
 
 The three files in this folder (setrun.py, setplot.py, and Makefile) are necessary to run Clawpack simulations of Hurricane Sally, which made landfall in September 2020.
 
@@ -123,7 +123,7 @@ if clawdata.output_style == 1:
 
 Ten gauges were selected mainly near the coast of Alabama, along with some in Florida, Mississippi, and Louisiana, using the NOAA Inundations dashboard: https://tidesandcurrents.noaa.gov/map/index.html.
 
-Both setrun.py and setplot.py read in gauges from a file called “gauges.csv” placed in the scratch directory. The columns prefaced with “Original” refer to the coordinates of the tide gauges as written on the NOAA website. The columns “Latitude Decimal” and “Longitude Decimal” have been modified from the original locations slightly because the original locations were often too close to the coast to be recognized as being in the water at low refinement levels. The only columns necessary to run the code are Number, Latitude Decimal, and Longitude Decimal, located in their respective columns in the provided gauges.csv file (which does not include a gauge number column).
+Both setrun.py and setplot.py read in gauges from the file “gauges.csv” in this directory. The columns prefaced with “Original” refer to the coordinates of the tide gauges as written on the NOAA website. The columns “Latitude Decimal” and “Longitude Decimal” have been modified from the original locations slightly because the original locations were often too close to the coast to be recognized as being in the water at low refinement levels. The only columns necessary to run the code are Number, Latitude Decimal, and Longitude Decimal, located in their respective columns in the provided gauges.csv file (which does not include a gauge number column).
 
 Gauge Number | Full Name | ID | Location | Original Latitude (Degrees) | Original Latitude (Minutes) | Latitude (Decimal) | Original Longitude (Degrees) | Original Longitude (Minutes) | Longitude (Decimal)
 --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

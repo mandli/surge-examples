@@ -31,7 +31,7 @@ line 441:
 ## Topography
 
 Topography data is automatically downloaded from the Columbia databases at:
-http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2
+https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2
 
 setrun.py:
 

@@ -1,6 +1,6 @@
 # Hurricane Isaias Storm Report
 
-> **Known issue (clawpack 5.15):** The topography path in `setrun.py` is hard-coded to another contributor's machine (`/Users/bernardwang/Desktop/.../GEBCO/isaias.asc`); point it at a local copy of that topography. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `setrun.py` uses `isaias.asc` from `$DATA_PATH/topography` when it exists. If it is not there, `setrun.py` builds a stand-in from NOAA's ETOPO 2022 (30 arc-second, coarsened to 1 arc-minute) the first time it runs, and caches it in `$CLAW/geoclaw/scratch`. The original `isaias.asc` (GEBCO, about 285 MB) can be downloaded from the Dropbox link below and placed under `$DATA_PATH/topography`.
 This example provides the data and python code to run a GeoClaw storm surge simulation of Hurricane Isaias.
 
 ## Hurricane Isaias (AL092020) Information:

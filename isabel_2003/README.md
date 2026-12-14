@@ -1,3 +1,3 @@
 # Hurricane Isabel (2003)
 
-> **Known issue (clawpack 5.15):** `setrun.py` expects `../bathy/atlantic_1min.tt3` and `../bathy/chesapeake.nc`; there is no `bathy/` directory in this repository. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `setrun.py` uses `atlantic_1min.tt3` and the 3 arc-second `chesapeake.nc` from `$DATA_PATH/topography` when they exist. If they are not there, it builds stand-ins from NOAA's ETOPO 2022 (1 arc-minute for the Atlantic, 30 arc-second for the Chesapeake) the first time it runs, and caches them in `$CLAW/geoclaw/scratch`. The Chesapeake stand-in is ten times coarser than the original, so expect less detail in the surge inside the bay.

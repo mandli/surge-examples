@@ -1,6 +1,6 @@
 # Hurricane Hugo Validation Study
 
-> **Known issue (clawpack 5.15):** `setrun.py` expects `atlantic.tt3` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `setrun.py` uses `atlantic.tt3` from `$DATA_PATH/topography` when it exists. If it is not there, `setrun.py` builds a stand-in from NOAA's ETOPO 2022 (30 arc-second, coarsened to 1 arc-minute) the first time it runs, and caches it in `$CLAW/geoclaw/scratch`. The original `atlantic.tt3` is not publicly available, so most users get the ETOPO stand-in.
 
 ## Introduction
 

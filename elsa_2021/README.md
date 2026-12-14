@@ -46,7 +46,7 @@ Topography file used for this example is stored in professor Kyle Mandli's websi
 ```python
 # Fetch topo data
 clawutil.data.get_remote_file(
-           "http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2")
+           "https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2")
 ```
 
 ## Storm Data

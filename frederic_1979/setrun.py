@@ -419,7 +419,9 @@ def setgeo(rundata):
     clawutil.data.get_remote_file(
            "https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2")
     topo_path = os.path.join(scratch_dir, 'gulf_caribbean.tt3')
-    topo_path2 = os.path.join(scratch_dir, 'mobile_bay.asc')
+    # mobile_bay.asc ships with this example
+    topo_path2 = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              'mobile_bay.asc')
     topo_data.topofiles.append([3, topo_path])
     topo_data.topofiles.append([3, topo_path2])
 
@@ -446,19 +448,17 @@ def setgeo(rundata):
     data.storm_file = os.path.expandvars(os.path.join(os.getcwd(),
                                          'frederic.storm'))
 
-    # Convert ATCF data to GeoClaw format
-    #clawutil.data.get_remote_file(
-    #               "http://ftp.nhc.noaa.gov/atcf/archive/1979/bal111979.dat.gz")
-    atcf_path = os.path.join(scratch_dir, "HurdatData.txt")#"bal111979.dat")
+    # Convert ATCF data to GeoClaw format (NHC best track, AL111979)
+    clawutil.data.get_remote_file(
+                   "https://ftp.nhc.noaa.gov/atcf/archive/1979/bal111979.dat.gz")
+    atcf_path = os.path.join(scratch_dir, "bal111979.dat")
     # Note that the get_remote_file function does not support gzip files which
     # are not also tar files.  The following code handles this
-    #with gzip.open(".".join((atcf_path, 'gz')), 'rb') as atcf_file,    \
-    #        open(atcf_path, 'w') as atcf_unzipped_file:
-    #    atcf_unzipped_file.write(atcf_file.read().decode('ascii'))
+    with gzip.open(".".join((atcf_path, 'gz')), 'rb') as atcf_file,    \
+            open(atcf_path, 'w') as atcf_unzipped_file:
+        atcf_unzipped_file.write(atcf_file.read().decode('ascii'))
 
-    # Uncomment/comment out to use the old version of the Ike storm file
-    # ike = Storm(path="old_ike.storm", file_format="ATCF")
-    frederic = Storm(path=atcf_path, file_format="HURDAT")
+    frederic = Storm(path=atcf_path, file_format="ATCF")
 
     # Calculate landfall time - Need to specify as the file above does not
     # include this info (9/13/2008 ~ 7 UTC)

@@ -11,6 +11,7 @@ from __future__ import absolute_import
 from __future__ import print_function
 
 import os
+import time
 import datetime
 import gzip
 
@@ -436,12 +437,24 @@ def setgeo(rundata):
     full_topo_path = os.path.join(scratch_dir, 'gebco_2020_n50.0_s10.0_w-90.0_e-60.0.asc')
     topo_data.topofiles.append([3, full_topo_path])
 
-    clawutil.data.get_remote_file("https://www.ngdc.noaa.gov/thredds/fileServer/crm/crm_vol2.nc", scratch_dir,
-                                  file_name="crm_vol2_se_atl.nc", verbose=True)
-    southeast_topo_path = os.path.join(scratch_dir, 'crm_vol2_se_atl')
-    topotools.read_netcdf((southeast_topo_path + ".nc"), extent=[-81.5, -77.0, 31.5, 34.8], verbose=True).write(
-        (southeast_topo_path + ".asc"), topo_type=3, no_data_value=-32767, header_style="asc", Z_format='%.0f')
-    topo_data.topofiles.append([3, (southeast_topo_path + ".asc")])
+    # Read only the needed piece of NOAA's Coastal Relief Model (volume 2)
+    # over OPeNDAP; the whole file is large and its download often fails
+    southeast_topo_path = os.path.join(scratch_dir, 'crm_vol2_se_atl.asc')
+    if not os.path.exists(southeast_topo_path):
+        # NOAA's OPeNDAP server sometimes refuses a request; retry a few times
+        for attempt in range(3):
+            try:
+                crm = topotools.fetch_remote_topo(
+                    "https://www.ngdc.noaa.gov/thredds/dodsC/crm/crm_vol2.nc",
+                    crop_extent=[-81.5, -77.0, 31.5, 34.8])
+                break
+            except OSError:
+                if attempt == 2:
+                    raise
+                time.sleep(15)
+        crm.write(southeast_topo_path, topo_type=3, no_data_value=-32767,
+                  header_style="asc", Z_format='%.0f')
+    topo_data.topofiles.append([3, southeast_topo_path])
 
 
     # ================

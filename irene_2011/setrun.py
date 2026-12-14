@@ -20,6 +20,10 @@ import numpy as np
 
 from clawpack.geoclaw.met.storm import Storm
 import clawpack.clawutil as clawutil
+import tarfile
+import time
+from pathlib import Path
+from clawpack.geoclaw import topotools
 
 
 # Time Conversions
@@ -33,6 +37,51 @@ def days2seconds(days):
 DATA= os.path.join(os.environ.get('datadir', os.getcwd()))
 
 # ------------------------------
+def get_topography(name, topo_type, extent, coarsen=2, crop=False):
+    r"""Return a TopoFile for topography *name*.
+
+    Uses ``$DATA_PATH/topography/<name>`` when it exists (or
+    ``<name>.tar.bz2``, unpacked into the GeoClaw scratch directory), cropped
+    to *extent* if *crop* is set.  Otherwise, since *name* is not available
+    publicly, builds a stand-in from NOAA's ETOPO 2022 (30 arc-second,
+    coarsened by *coarsen*) over *extent* = [west, east, south, north] and
+    caches it in the scratch directory.
+    """
+    scratch = Path(os.environ["CLAW"]) / "geoclaw" / "scratch"
+    if "DATA_PATH" in os.environ:
+        local = Path(os.environ["DATA_PATH"]) / "topography" / name
+        archive = local.with_name(local.name + ".tar.bz2")
+        if not local.exists() and archive.exists():
+            local = scratch / local.name
+            if not local.exists():
+                with tarfile.open(archive) as tar:
+                    tar.extractall(scratch, filter="data")
+        if local.exists():
+            print(f"Using topography {local}")
+            return topotools.TopoFile(local, topo_type,
+                                      crop_extent=extent if crop else None)
+
+    west, east, south, north = extent
+    path = scratch / f"etopo22_{west}_{east}_{south}_{north}_c{coarsen}.tt3"
+    print(f"{name} not found under $DATA_PATH/topography; using ETOPO 2022 "
+          f"over {extent} ({path.name})")
+    if not path.exists():
+        # NOAA's OPeNDAP server sometimes refuses a request; retry a few times
+        for attempt in range(3):
+            try:
+                etopo = topotools.fetch_remote_topo("etopo22_30sec",
+                                                    crop_extent=extent,
+                                                    coarsen=coarsen)
+                break
+            except OSError:
+                if attempt == 2:
+                    raise
+                time.sleep(15)
+        scratch.mkdir(parents=True, exist_ok=True)
+        etopo.write(path, topo_type=3)
+    return topotools.TopoFile(path, 3)
+
+
 def setrun(claw_pkg='geoclaw'):
 
     """
@@ -388,10 +437,8 @@ def setgeo(rundata):
     # for topography, append lines of the form
     # See regions for control over these regions, need better bathy data for
     # the smaller domains
-    irene_path=os.path.join(DATA, 'irenetopo.tt3')
-    topo_data.topofiles.append([3, 1, 5, rundata.clawdata.t0,
-                                rundata.clawdata.tfinal,
-                                irene_path])
+    topo_data.topofiles.append(get_topography(
+        "irenetopo.tt3", 3, [-91.0, -28.0, 12.0, 65.0]))
 
 
     # ================

@@ -110,8 +110,8 @@ def setplot(plotdata=None):
     plotfigure = plotdata.new_plotfigure(name='Friction')
     plotfigure.show = friction_data.variable_friction and True
     plotaxes = plotfigure.new_plotaxes()
-    standard_setup(None, regions['Full Domain']['xlimits'], regions['Full Domain']['ylimits'],
-                   """plt.title(r"Manning\'s $n$ Coefficient")""")
+    standard_setup(r"Manning's $n$ Coefficient", regions['Full Domain']['xlimits'],
+                   regions['Full Domain']['ylimits'], None)
 
     surgeplot.add_friction(plotaxes, bounds=friction_bounds)
     plotaxes.plotitem_dict['friction'].amr_patchedges_show = [0] * 10

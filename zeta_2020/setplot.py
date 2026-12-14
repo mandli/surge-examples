@@ -226,7 +226,7 @@ def setplot(plotdata=None):
 
 
     scratch_dir = os.path.join(os.environ["CLAW"], 'geoclaw', 'scratch')
-    all_gauges_path = os.path.join(scratch_dir, "gauges_final.csv")
+    all_gauges_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gauges_final.csv")
     all_gauges = pd.read_csv(all_gauges_path)
 
     gauge_IDs = all_gauges.iloc[:,1] # Gauge IDs
@@ -274,7 +274,7 @@ def setplot(plotdata=None):
     # n is the gauge number (1, 2, 3, ...)
 
     scratch_dir = os.path.join(os.environ["CLAW"], 'geoclaw', 'scratch')
-    all_gauges_path = os.path.join(scratch_dir, "gauges_final.csv") 
+    all_gauges_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gauges_final.csv") 
     all_gauges = pd.read_csv(all_gauges_path)
 
     num_gauges = len(all_gauges.iloc[:,5]) # Number of gauges

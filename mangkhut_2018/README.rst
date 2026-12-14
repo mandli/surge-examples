@@ -4,7 +4,7 @@
 Basic Example of Storm Surge from Typhoon Mangkhut
 =================================================
 
-.. note:: **Known issue (clawpack 5.15):** ``setrun.py`` imports ``Storm`` from ``clawpack.geoclaw.met.storm_Mangkhut``, a customized storm module that was never part of GeoClaw, so this example cannot run. It needs to be ported to the standard ``clawpack.geoclaw.met.storm.Storm``.
+.. note:: **Known issue (clawpack 5.15):** ``setrun.py`` imports ``Storm`` from ``clawpack.geoclaw.met.storm_Mangkhut``, a customized storm module that was never part of GeoClaw, so this example cannot run. It also reads the JTWC track ``MangkhutATCF.dat`` from the scratch directory, which is not provided. Porting it to the standard ``clawpack.geoclaw.met.storm.Storm`` also means choosing between the radius-of-maximum-wind calculation in ``setrun.py`` (after Chavas et al.) and the estimates in ``clawpack.geoclaw.met.reconstruction``.
 
 This example contains the data and setup for running a storm surge forecast for
 Typhoon Mangkhut.  The example can be run via::

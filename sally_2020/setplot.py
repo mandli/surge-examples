@@ -216,7 +216,7 @@ def setplot(plotdata=None):
     # Reading in gauges from CSV file
 
     scratch_dir = os.path.join(os.environ["CLAW"], 'geoclaw', 'scratch')
-    all_gauges_path = os.path.join(scratch_dir, "gauges.csv")
+    all_gauges_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gauges.csv")
 
     all_gauges = pd.read_csv(all_gauges_path)
     gauge_IDs = all_gauges.iloc[:,1]

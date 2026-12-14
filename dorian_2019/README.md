@@ -1,6 +1,6 @@
 # Hurricane Dorian
 
-> **Known issue (clawpack 5.15):** The topography path in `setrun.py` is hard-coded to another contributor's machine (`/Users/WilliamElias/Desktop/Hurricane_Dorian_Data/etopo_sample_1min.tt3`); point it at a local copy of that topography. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `setrun.py` uses `etopo_sample_1min.tt3` from `$DATA_PATH/topography` when it exists. If it is not there, `setrun.py` builds a stand-in from NOAA's ETOPO 2022 (30 arc-second, coarsened to 1 arc-minute) the first time it runs, and caches it in `$CLAW/geoclaw/scratch`. The original was a 1 arc-minute ETOPO sample, so the stand-in is close to it.
 
 Tropical storm Dorian formed in the Atlantic on 24 August 2019 and made landfall in Barbados on 27 August 2019. Dorian then moved through the U.S. Virgin Islands and Puerto Rico, finding a region of "warm ocean" and "abundant atmospheric moisture," which encouraged the storm's escalation to a category 5 hurricane. Dorian made landfall in the Bahamas on 1 September 2019, inflicting historic damage, before weakening and making its way up the eastern coast of Florida. Dorian gained stength past Florida, moved to Georgia, South Carolina, North Carolina, and then further north, eventually dissapating in the Atlantic on 8 September 2019.
 

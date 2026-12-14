@@ -11,7 +11,7 @@ The data from the storm was taken from NOAA’s storm data archive found here: h
 
 
 # Topography/Bathymetry data:
-Topography file is stored in http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2 and extracted using the setrun.py file
+Topography file is stored in https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2 and extracted using the setrun.py file
 
 To get more precise data, you can download a three arc-second topography file of a similar area in NetCDF format from here: https://www.ngdc.noaa.gov/mgg/coastal/grddas03/grddas03.htm.
 

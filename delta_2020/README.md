@@ -1,6 +1,6 @@
 ## Hurricane Delta Storm Report (AL262020)
 
-> **Known issue (clawpack 5.15):** `setrun.py` expects `North45_South0_West-105._East-35.tt3` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. (`michael_2018/setrun.py` shows how to build an equivalent file from GEBCO.) The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `setrun.py` uses `GEBCO/GEBCO_2023.nc` from `$DATA_PATH/topography` when it exists. If it is not there, `setrun.py` builds a stand-in from NOAA's ETOPO 2022 (30 arc-second, coarsened to 1 arc-minute) the first time it runs, and caches it in `$CLAW/geoclaw/scratch`. The original grid was a GEBCO 2023 crop built as in `michael_2018`; `setrun.py` now crops `GEBCO_2023.nc` directly.
 
 ------
 
@@ -36,7 +36,7 @@ For this example, Hurricane Harvey storm data should be placed in the scratch di
 
 ------
 
-Topography data is automatically downloaded from the Columbia databases at: http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2
+Topography data is automatically downloaded from the Columbia databases at: https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2
 
 ### GeoClaw Parameters:
 

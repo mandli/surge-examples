@@ -3,8 +3,6 @@
 import numpy as np
 import pandas as pd
 
-pd.options.mode.chained_assignment = None  # default='warn'
-
 
 def kml2slu(file, write=False):
     """Converts Polygons drawn in Google Earth to slu used by GeoClaw flag_regions
@@ -66,20 +64,20 @@ def kml2slu(file, write=False):
                             if segment.ylower <= lat <= segment.yupper:
                                 lon = ((lat - segment.y) / segment.slope) + segment.x
                                 if lon != lon_orig:
-                                    if df["lon 0"].iloc[i] is not None:
+                                    if df.loc[i, "lon 0"] is not None:
                                         # Found three points with same latitude
                                         tmp_threats.append(str(lat))
                                     elif lon > lon_orig:
-                                        df["lon 1"].iloc[i] = lon
-                                        df["lon 0"].iloc[i] = lon_orig
+                                        df.loc[i, "lon 1"] = lon
+                                        df.loc[i, "lon 0"] = lon_orig
                                     else:
-                                        df["lon 1"].iloc[i] = lon_orig
-                                        df["lon 0"].iloc[i] = lon
+                                        df.loc[i, "lon 1"] = lon_orig
+                                        df.loc[i, "lon 0"] = lon
 
                         # For top and bottom verticies
-                        if df["lon 0"].iloc[i] is None and df["lon 1"].iloc[i] is None:
-                            df["lon 0"].iloc[i] = lon_orig
-                            df["lon 1"].iloc[i] = lon_orig
+                        if df.loc[i, "lon 0"] is None and df.loc[i, "lon 1"] is None:
+                            df.loc[i, "lon 0"] = lon_orig
+                            df.loc[i, "lon 1"] = lon_orig
 
                     polygons[name] = df[["lat", "lon 0", "lon 1"]].drop_duplicates(subset=['lat']).sort_values(
                         by=['lat']).reset_index(drop=True).to_numpy()

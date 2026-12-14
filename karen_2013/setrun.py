@@ -13,6 +13,11 @@ import datetime
 import numpy as np
 
 import clawpack.geoclaw.met as surge
+import tarfile
+import time
+from pathlib import Path
+from clawpack.geoclaw import topotools
+import clawpack.clawutil.data as clawutil_data
 
 # Need to adjust the date a bit due to weirdness with leap year (I think)
 karen_landfall = datetime.datetime(2013,10,5,0) - datetime.datetime(2013,1,1,0)
@@ -22,6 +27,51 @@ days2seconds = lambda days: days * 60.0**2 * 24.0
 seconds2days = lambda seconds: seconds / (60.0**2 * 24.0)
 
 #------------------------------
+def get_topography(name, topo_type, extent, coarsen=2, crop=False):
+    r"""Return a TopoFile for topography *name*.
+
+    Uses ``$DATA_PATH/topography/<name>`` when it exists (or
+    ``<name>.tar.bz2``, unpacked into the GeoClaw scratch directory), cropped
+    to *extent* if *crop* is set.  Otherwise, since *name* is not available
+    publicly, builds a stand-in from NOAA's ETOPO 2022 (30 arc-second,
+    coarsened by *coarsen*) over *extent* = [west, east, south, north] and
+    caches it in the scratch directory.
+    """
+    scratch = Path(os.environ["CLAW"]) / "geoclaw" / "scratch"
+    if "DATA_PATH" in os.environ:
+        local = Path(os.environ["DATA_PATH"]) / "topography" / name
+        archive = local.with_name(local.name + ".tar.bz2")
+        if not local.exists() and archive.exists():
+            local = scratch / local.name
+            if not local.exists():
+                with tarfile.open(archive) as tar:
+                    tar.extractall(scratch, filter="data")
+        if local.exists():
+            print(f"Using topography {local}")
+            return topotools.TopoFile(local, topo_type,
+                                      crop_extent=extent if crop else None)
+
+    west, east, south, north = extent
+    path = scratch / f"etopo22_{west}_{east}_{south}_{north}_c{coarsen}.tt3"
+    print(f"{name} not found under $DATA_PATH/topography; using ETOPO 2022 "
+          f"over {extent} ({path.name})")
+    if not path.exists():
+        # NOAA's OPeNDAP server sometimes refuses a request; retry a few times
+        for attempt in range(3):
+            try:
+                etopo = topotools.fetch_remote_topo("etopo22_30sec",
+                                                    crop_extent=extent,
+                                                    coarsen=coarsen)
+                break
+            except OSError:
+                if attempt == 2:
+                    raise
+                time.sleep(15)
+        scratch.mkdir(parents=True, exist_ok=True)
+        etopo.write(path, topo_type=3)
+    return topotools.TopoFile(path, 3)
+
+
 def setrun(claw_pkg='geoclaw'):
 #------------------------------
 
@@ -467,10 +517,13 @@ def setgeo(rundata):
     #   [topotype, minlevel, maxlevel, t1, t2, fname]
     # See regions for control over these regions, need better bathy data for the
     # smaller domains
-    topo_data.topofiles.append([3, 1, 5, rundata.clawdata.t0, rundata.clawdata.tfinal, 
-                              '../bathy/gulf_caribbean.tt3'])
-    topo_data.topofiles.append([3, 1, 7, rundata.clawdata.t0, rundata.clawdata.tfinal,
-                              '../bathy/NewOrleans_3s.tt3'])
+    clawutil_data.get_remote_file(
+        "https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2")
+    topo_data.topofiles.append(
+        [3, Path(os.environ["CLAW"]) / "geoclaw" / "scratch" / "gulf_caribbean.tt3"])
+    # 3" New Orleans grid; the ETOPO 2022 stand-in is 30"
+    topo_data.topofiles.append(get_topography(
+        "NewOrleans_3s.tt3", 3, [-91.0, -88.0, 28.0, 30.667], coarsen=1))
     # topo_data.topofiles.append([3, 1, 7, rundata.clawdata.t0, rundata.clawdata.tfinal,
     #                           '../bathy/NOAA_Galveston_Houston.tt3'])
     # topo_data.topofiles.append([3, 1, 7, rundata.clawdata.t0, rundata.clawdata.tfinal,

@@ -1,8 +1,6 @@
 
 # Hurricane Frederic:
 
-> **Known issue (clawpack 5.15):** `setrun.py` expects `HurdatData.txt` (see *Storm data* below) and `mobile_bay.asc` in `$CLAW/geoclaw/scratch`; neither is downloaded or provided. Without them `setrun.py` fails.
-
 Hurricane Frederic, a category 4 hurricane at its peak, formed as a tropical depression on August 29, 1979, in the Caribbean. It traveled northwards over the Caribbean islands, making landfall on the Gulf coast. On September 12, 1979, Frederic made landfall on Dauphin Island, AL near Mobile, AL. The storm brought sustained winds of 215 km/h and a minimum pressure of 943 mbar. After landfall, Frederic continued on a northeastern path but weakened and merged with an extratropical cyclone. It lightly affected the Mid-Atlantic and New England states before finally ending in Quebec, Canada. Over the course of its lifespan, Frederic caused over $2.3 billion in damages and lead to the evacuation of over 500,000 people making it the costliest storm and the largest evacuation the US had experienced up to that point. Fortunately, only 5 deaths were caused as a direct result of the storm.
 Sources:
 https://www.weather.gov/mob/frederic
@@ -11,17 +9,15 @@ https://en.wikipedia.org/wiki/Hurricane_Frederic
 
 # Storm data:
 
-Storm data was acquired from the Atlantic Ocean & Meteorological Laboratory's HURDAT database: https://www.aoml.noaa.gov/hrd/hurdat/Data_Storm.html
-The file was then put in the scratch directory.
-Data was loaded by the following code in setrun.py:
-atcf_path = os.path.join(scratch_dir, "HurdatData.txt")#"bal111979.dat")
-frederic = Storm(path=atcf_path, file_format="HURDAT")
+The example originally used Frederic's record from the HURDAT database (https://www.aoml.noaa.gov/hrd/hurdat/Data_Storm.html), saved by hand as `HurdatData.txt`.
+`setrun.py` now downloads the NHC best track for Frederic (AL111979, `bal111979.dat.gz`) from https://ftp.nhc.noaa.gov/atcf/archive/1979/ into `$CLAW/geoclaw/scratch` and reads it as ATCF.
+The Mobile Bay topography, `mobile_bay.asc`, ships with this example.
 
 # Topography/Bathymetry data:
 
 The topography from the Hurricane Ike example was reused for Frederic since both storms took place primarily in the Gulf Coast region.
 
-Source: http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2
+Source: https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2
 
 An additional topography file was used to supplement regions surrounding the simulated gauge locations.
 The topography data was downloaded from the GEBCO Gridded Bathymetry Data Download website: https://download.gebco.net/

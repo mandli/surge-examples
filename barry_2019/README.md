@@ -25,7 +25,7 @@ atcf_path = os.path.join(scratch_dir, "bal022019.dat")
 For this example, Hurricane Barry storm data should be placed in the same directory that the simulation is ran in.
 
 ## Topography & Bathymetry Data
-Topography data is automatically downloaded from the Columbia databases at: http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2
+Topography data is automatically downloaded from the Columbia databases at: https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2
 
 ## Geoclaw Parameters
 Time of landfall was set in the simulation to be 13 July 2019, 1500 UTC. Simulation ran from 2 days before landfall to 2 days after.

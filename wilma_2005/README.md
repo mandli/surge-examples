@@ -6,7 +6,7 @@ Running `make all` will compile the Fortran code, run the simulation, and plot t
 
 ## Topography
 
-Topography data is automatically downloaded from the Columbia databases at: http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2
+Topography data is automatically downloaded from the Columbia databases at: https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2
 
 ## Storm Data
 

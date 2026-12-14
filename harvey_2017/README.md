@@ -24,7 +24,7 @@ For this example, Hurricane Harvey storm data should be placed in the same direc
 
 ## Topography/Bathymetry Data:
 Topography data is automatically downloaded from the Columbia databases at:
-http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2
+https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2
 
 ## GeoClaw Parameters:
 Time of landfall was set in the simulation to be 26 August, 0400 UTC. Simulation ran from 4 days before landfall to 5 days after.

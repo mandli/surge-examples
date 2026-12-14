@@ -1,6 +1,6 @@
 # Hurricane Irene Storm Report
 
-> **Known issue (clawpack 5.15):** `setrun.py` expects `irenetopo.tt3` in the run directory (or `$datadir`), which this example does not provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `setrun.py` uses `irenetopo.tt3` from `$DATA_PATH/topography` when it exists. If it is not there, `setrun.py` builds a stand-in from NOAA's ETOPO 2022 (30 arc-second, coarsened to 1 arc-minute) the first time it runs, and caches it in `$CLAW/geoclaw/scratch`. The original `irenetopo.tt3` is not publicly available, so most users get the ETOPO stand-in.
 A Category 1 storm made landfall on August 27, 2011 near Cape Lookout, North Carolina. Irene left flood and wind damage along the path.
 
 Precipitation levels ranged from 5 inches near the Northern Outer Banks to 15 inches in Beaufort County, South Carolina. 

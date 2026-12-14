@@ -1,6 +1,6 @@
 # Hurricane Gustav (aal072008)
 
-> **Known issue (clawpack 5.15):** `setrun.py` expects `new_orleans.asc` in `$CLAW/geoclaw/scratch`, which this example does not download or provide. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `gulf_caribbean.tt3` is downloaded from the Clawpack site. The original New Orleans grid (`new_orleans.asc`) is not available; `setrun.py` uses `NewOrleans_3s.tt3` (3 arc-second) from `$DATA_PATH/topography` when it exists. If it is not there, `setrun.py` builds a stand-in from NOAA's ETOPO 2022 (30 arc-second) the first time it runs, and caches it in `$CLAW/geoclaw/scratch`. The stand-in is ten times coarser than the 3 arc-second grid, so expect less detail in the surge near New Orleans.
 
 ### Instructions to Run
 1. Download setrun.py, setplot.py, and Makefile
@@ -16,7 +16,7 @@ For topological purposes, we focus on the latter half of hurricane Gustav as it 
 
 **Topography Info:** Topography data was fetched from the following:
 
-http://www.columbia.edu/~ktm2132/bathy/gulf_caribbean.tt3.tar.bz2
+https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2
 
 https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area (with boundaries North: 31, South:28, West: -92.5, East: -87.5)
 

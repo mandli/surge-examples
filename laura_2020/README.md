@@ -2,7 +2,7 @@
 
 # Hurricane Laura 2020 Storm Report 
 
-> **Known issue (clawpack 5.15):** The topography path in `setrun.py` is hard-coded to another contributor's machine (`/home/michael/Desktop/Storm-Validation/Laura-2020/Data/Laura-2020-topo.asc`); point it at a local copy of that topography. The met forcing in this example has been updated to the 5.15 API and runs once these files are supplied (checked by substituting other topography).
+> **Topography:** `setrun.py` uses `Laura-2020-topo.asc` from `$DATA_PATH/topography` when it exists. If it is not there, `setrun.py` builds a stand-in from NOAA's ETOPO 2022 (30 arc-second, coarsened to 1 arc-minute) the first time it runs, and caches it in `$CLAW/geoclaw/scratch`. The Dropbox link below for the original `Laura-2020-topo.asc` no longer works, so most users get the ETOPO stand-in.
 
 This example contains the data and setup for running a storm surge forecast for Hurricane Laura in 2020. 
 

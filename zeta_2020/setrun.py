@@ -25,6 +25,9 @@ from clawpack.amrclaw import region_tools
 from clawpack.amrclaw.data import FlagRegion
 import clawpack.geoclaw.topotools as topo
 import clawpack.clawutil as clawutil
+import tarfile
+import time
+from pathlib import Path
 
 # Time Conversions
 def days2seconds(days):
@@ -36,6 +39,51 @@ scratch_dir = os.path.join(os.environ["CLAW"], 'geoclaw', 'scratch')
 
 
 # ------------------------------
+def get_topography(name, topo_type, extent, coarsen=2, crop=False):
+    r"""Return a TopoFile for topography *name*.
+
+    Uses ``$DATA_PATH/topography/<name>`` when it exists (or
+    ``<name>.tar.bz2``, unpacked into the GeoClaw scratch directory), cropped
+    to *extent* if *crop* is set.  Otherwise, since *name* is not available
+    publicly, builds a stand-in from NOAA's ETOPO 2022 (30 arc-second,
+    coarsened by *coarsen*) over *extent* = [west, east, south, north] and
+    caches it in the scratch directory.
+    """
+    scratch = Path(os.environ["CLAW"]) / "geoclaw" / "scratch"
+    if "DATA_PATH" in os.environ:
+        local = Path(os.environ["DATA_PATH"]) / "topography" / name
+        archive = local.with_name(local.name + ".tar.bz2")
+        if not local.exists() and archive.exists():
+            local = scratch / local.name
+            if not local.exists():
+                with tarfile.open(archive) as tar:
+                    tar.extractall(scratch, filter="data")
+        if local.exists():
+            print(f"Using topography {local}")
+            return topotools.TopoFile(local, topo_type,
+                                      crop_extent=extent if crop else None)
+
+    west, east, south, north = extent
+    path = scratch / f"etopo22_{west}_{east}_{south}_{north}_c{coarsen}.tt3"
+    print(f"{name} not found under $DATA_PATH/topography; using ETOPO 2022 "
+          f"over {extent} ({path.name})")
+    if not path.exists():
+        # NOAA's OPeNDAP server sometimes refuses a request; retry a few times
+        for attempt in range(3):
+            try:
+                etopo = topotools.fetch_remote_topo("etopo22_30sec",
+                                                    crop_extent=extent,
+                                                    coarsen=coarsen)
+                break
+            except OSError:
+                if attempt == 2:
+                    raise
+                time.sleep(15)
+        scratch.mkdir(parents=True, exist_ok=True)
+        etopo.write(path, topo_type=3)
+    return topotools.TopoFile(path, 3)
+
+
 def setrun(claw_pkg='geoclaw'):
 
     """
@@ -322,10 +370,10 @@ def setrun(claw_pkg='geoclaw'):
     #  [minlevel,maxlevel,t1,t2,x1,x2,y1,y2]
     regions.append([4, 5, clawdata.t0, clawdata.tfinal, -94, -85, 28, 32])
     
-    # Topography file from scratch directory
-    topo_path = os.path.join(scratch_dir, "gebco_2022_n45.0_s12.0_w-100.0_e-55.0.asc")
+    # Topography from $DATA_PATH, or an ETOPO 2022 stand-in
+    topofile = get_topography("gebco_2022_n45.0_s12.0_w-100.0_e-55.0.asc", 3, [-100.0, -55.0, 12.0, 45.0])
     topo_file = topo.Topography()
-    topo_file.read(topo_path, topo_type=3)
+    topo_file.read(topofile.path, topo_type=topofile.topo_type)
     topo_file = topo_file.crop((-99.5, -70.5, 12.5, 41.5))
 
     # The following code has been used in other simulations to select additional regions for refinement
@@ -366,7 +414,7 @@ def setrun(claw_pkg='geoclaw'):
 
     # Gauges from NOAA website
 
-    all_gauges_path = os.path.join(scratch_dir, "gauges_final.csv")
+    all_gauges_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gauges_final.csv")
     all_gauges = pd.read_csv(all_gauges_path)
 
     lat = all_gauges.iloc[:,5] # Latitude Column 
@@ -444,8 +492,8 @@ def setgeo(rundata):
 
     # clawutil.data.get_remote_file(
     #       "https://depts.washington.edu/clawpack/geoclaw/topo/gulf_caribbean.tt3.tar.bz2")
-    topo_path = os.path.join(scratch_dir, "gebco_2022_n45.0_s12.0_w-100.0_e-55.0.asc")
-    topo_data.topofiles.append([3, topo_path])
+    topo_data.topofiles.append(get_topography(
+        "gebco_2022_n45.0_s12.0_w-100.0_e-55.0.asc", 3, [-100.0, -55.0, 12.0, 45.0]))
 
 
     # ================
@@ -473,7 +521,7 @@ def setgeo(rundata):
     
     # Convert ATCF data to GeoClaw format
     clawutil.data.get_remote_file(
-                   "https://ftp.nhc.noaa.gov/atcf/archive/2020/bal282020.dat.gz ")
+                   "https://ftp.nhc.noaa.gov/atcf/archive/2020/bal282020.dat.gz")
     atcf_path = os.path.join(scratch_dir, "bal282020.dat")
     # Note that the get_remote_file function does not support gzip files which
     # are not also tar files.  The following code handles this

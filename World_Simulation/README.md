@@ -1,6 +1,6 @@
 # World Simulation
 
-> **Known issue (clawpack 5.15):** `setrun.py` imports `auto_gauges_world`, which is not in this repository (only `auto_gauges.py` is), so this example cannot run.
+> **Known issue (clawpack 5.15):** This example cannot run as committed. `setrun.py` imports `auto_gauges_world`, which is not in this repository; the closest is `auto_gauges.py`, whose `return_gauge_points(rundata, storm_path, storm_file_format)` takes different arguments. `auto_gauges.py` also reads the `world_N.tt3` topography tiles from `../topo_files/` when imported, and those tiles (extracted from NOAA's Grid Extract, see below) are not provided. The refinement regions it adds ask for level 15 (`amr_levels_max` is 2) with their x bounds reversed. Finally, `setrun.py` reads `./Storm/00000.storm`, but the file is `./00000.storm`.
 
 
 Purpose: see if GeoClaw could handle a storm with the topography of world.
