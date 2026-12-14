@@ -12,8 +12,15 @@ import matplotlib
 
 import matplotlib.pyplot as plt
 import datetime
+import warnings
 
-from clawpack.geoclaw.util import fetch_noaa_tide_data, fetch_usgs_gauge_data
+from clawpack.geoclaw.util import fetch_noaa_tide_data
+try:
+    from clawpack.geoclaw.util import fetch_usgs_gauge_data
+except ImportError:
+    # Added to GeoClaw after v5.15.0 (clawpack/geoclaw#805); without it
+    # gauges 7 and 8 are plotted without observations.
+    fetch_usgs_gauge_data = None
 import clawpack.clawutil.data
 import clawpack.amrclaw.data
 import clawpack.geoclaw.data
@@ -325,20 +332,60 @@ def setplot(plotdata):
     landfall_time = np.datetime64('2018-09-14T07:15')
     begin_date = datetime.datetime(2018, 9, 12 )
     end_date = datetime.datetime(2018, 9, 16) 
-    
-# need to uncomment this function if you want to compare with real data from NOAA/USGS
+
+    # Vertical datum shifts for USGS gauges whose parameter is not on NAVD88.
+    #
+    # Gauge 7 (Pamlico River, 02084472) reports gage height (parameter 00065),
+    # which is measured above the gage's own local datum, not NAVD88.
+    # fetch_usgs_gauge_data warns about this and quotes the USGS site record,
+    # which gives the altitude of the gage as -1.0 ft NAVD88 (surveyed by
+    # levelling, accurate to 0.1 ft).  For a gaging station that altitude is
+    # its gage datum, so
+    #
+    #     NAVD88 elevation = gage height + (-1.0 ft).
+    #
+    # As a check, on the calm day before the storm (2018-09-12) the mean
+    # level at Pamlico is 0.643 m as gage height and 0.338 m after the shift,
+    # against 0.328 m NAVD88 at the neighbouring Trent River gauge (gauge 8).
+    #
+    # To do the same at another gauge, look the altitude up in the warning
+    # (or at https://api.waterdata.usgs.gov/ogcapi/v0/collections/
+    # monitoring-locations/items/USGS-<site>) and add it here in metres.
+    gage_datum_to_navd88 = {'02084472': -1.0 * 0.3048}
+
     def get_actual_water_levels(station_id, gauge_source, parameter_code):
         # Fetch water levels and tide predictions for given station
         if gauge_source == 'NOAA':
             date_time, water_level, tide = fetch_noaa_tide_data(station_id,
                     begin_date, end_date, datum='NAVD')
+            if date_time is None or water_level is None or tide is None:
+                return None, None
             # Subtract tide predictions from measured water levels
             water_level -= tide
-        
+
         elif gauge_source == 'USGS':
-            date_time, water_level = fetch_usgs_gauge_data(station_id,
-                    begin_date, end_date, parameter=parameter_code)
-        
+            if fetch_usgs_gauge_data is None:
+                print('*** fetch_usgs_gauge_data needs a GeoClaw newer than '
+                      '5.15.0; not plotting observations for USGS station '
+                      '{}'.format(station_id))
+                return None, None
+            with warnings.catch_warnings():
+                if station_id in gage_datum_to_navd88:
+                    # the gage-datum warning is handled by the shift below
+                    warnings.filterwarnings('ignore', message='USGS station '
+                                            '{} parameter {} is gage height'
+                                            .format(station_id, parameter_code))
+                date_time, water_level = fetch_usgs_gauge_data(station_id,
+                        begin_date, end_date, parameter=parameter_code,
+                        datum='NAVD88')
+            if date_time is None:
+                return None, None
+            if station_id in gage_datum_to_navd88:
+                shift = gage_datum_to_navd88[station_id]
+                print('Shifting USGS station {} from gage height to NAVD88 by '
+                      '{:+.4f} m'.format(station_id, shift))
+                water_level = water_level + shift
+
         # Calculate times relative to landfall
         seconds_rel_landfall = (date_time - landfall_time) / np.timedelta64(1, 's')
 
@@ -346,13 +393,12 @@ def setplot(plotdata):
  
     def gauge_afteraxes(cd):
         station_id, station_name, gauge_source, parameter_code = stations[cd.gaugeno-1]
-# uncomment the next line to plot against real NOAA/USGS data
         seconds_rel_landfall, actual_level = get_actual_water_levels(station_id, gauge_source, parameter_code)
 
         axes = plt.gca()
         #surgeplot.plot_landfall_gauge(cd.gaugesoln, axes, landfall=landfall)
-# uncomment the next line to plot against real NOAA/USGS data 
-        axes.plot(seconds_rel_landfall, actual_level, 'g', label='Observed')
+        if actual_level is not None:
+            axes.plot(seconds_rel_landfall, actual_level, 'g', label='Observed')
         
         # Fix up plot - in particular fix time labels
         axes.set_title(station_name)
