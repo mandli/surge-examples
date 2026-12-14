@@ -7,19 +7,17 @@ that will be read in by the Fortran code.
 
 """
 
-from __future__ import absolute_import
-from __future__ import print_function
-
 import os
 import datetime
-import shutil
 import gzip
+from pathlib import Path
 
 import numpy as np
 
 from clawpack.geoclaw.met.storm import Storm
+from clawpack.geoclaw import fgmax_tools
 import clawpack.clawutil as clawutil
-
+import clawpack.geoclaw.topotools as topotools
 
 # Time Conversions
 def days2seconds(days):
@@ -324,6 +322,51 @@ def setrun(claw_pkg='geoclaw'):
     regions.append([5,6,clawdata.t0,clawdata.tfinal,-73.25,-72.75,41,41.5]) # refine gauge 4,5
     regions.append([6,7,clawdata.t0,clawdata.tfinal,-72.25,-72,41,41.5]) # refine gauge 6
 
+    # == fgmax: maximum values over Manhattan ==
+    # Monitored on a uniform grid at fgmax_level, with the points placed on
+    # that level's cell centers so each point samples exactly one cell.  A
+    # region forces fgmax_level over the grid (plus a margin) from
+    # fgmax_t_start on, so every point is monitored at that resolution.
+    # fgmax_to_geotiff.py turns the result into a GeoTIFF.
+    fgmax_extent = [-74.04, -73.90, 40.69, 40.89]  # Manhattan and the Battery
+    fgmax_level = 7               # 0.25 deg / 216 ~ 4.2" (~100-130 m)
+    fgmax_t_start = -days2seconds(0.5)   # 12 h before landfall
+    fgmax_margin = 0.02           # degrees of forced refinement around it
+
+    dx_level = [(clawdata.upper[0] - clawdata.lower[0]) / clawdata.num_cells[0],
+                (clawdata.upper[1] - clawdata.lower[1]) / clawdata.num_cells[1]]
+    for ratio_x, ratio_y in zip(amrdata.refinement_ratios_x[:fgmax_level - 1],
+                                amrdata.refinement_ratios_y[:fgmax_level - 1]):
+        dx_level = [dx_level[0] / ratio_x, dx_level[1] / ratio_y]
+
+    def _center(value, lower, dx, rounding):
+        """Cell center of the fgmax_level lattice nearest *value*, inward."""
+        return lower + (rounding((value - lower) / dx - 0.5) + 0.5) * dx
+
+    regions.append([fgmax_level, fgmax_level, fgmax_t_start, clawdata.tfinal,
+                    fgmax_extent[0] - fgmax_margin,
+                    fgmax_extent[1] + fgmax_margin,
+                    fgmax_extent[2] - fgmax_margin,
+                    fgmax_extent[3] + fgmax_margin])
+
+    # num_fgmax_val: 1 = depth only, 2 = also speed, 5 = also hs, hss, hmin
+    rundata.fgmax_data.num_fgmax_val = 2
+    fg = fgmax_tools.FGmaxGrid()
+    fg.point_style = 2            # uniform rectangular grid
+    fg.x1 = _center(fgmax_extent[0], clawdata.lower[0], dx_level[0], np.ceil)
+    fg.x2 = _center(fgmax_extent[1], clawdata.lower[0], dx_level[0], np.floor)
+    fg.y1 = _center(fgmax_extent[2], clawdata.lower[1], dx_level[1], np.ceil)
+    fg.y2 = _center(fgmax_extent[3], clawdata.lower[1], dx_level[1], np.floor)
+    fg.dx = dx_level[0]
+    fg.dy = dx_level[1]
+    fg.tstart_max = fgmax_t_start  # when to start monitoring max values
+    fg.tend_max = 1.e10           # monitor to the end of the run
+    fg.dt_check = 60.0            # seconds between updates of the maxima
+    fg.min_level_check = fgmax_level  # only record at the forced level
+    fg.arrival_tol = 1.e-2        # eta - sea_level that counts as arrival
+    fg.interp_method = 0          # piecewise constant in cells (recommended)
+    rundata.fgmax_data.fgmax_grids.append(fg)
+
 
     # =============================================================================================================== #
 
@@ -385,7 +428,6 @@ def setgeo(rundata):
     refine_data = rundata.refinement_data
     refine_data.wave_tolerance = 1.0
     refine_data.speed_tolerance = [1.0, 2.0, 3.0, 4.0]
-    refine_data.max_level_deep = 4
     refine_data.variable_dt_refinement_ratios = True
 
     # == settopo.data values ==
@@ -396,13 +438,17 @@ def setgeo(rundata):
     # See regions for control over these regions, need better bathy data for
     # the smaller domains
 
-    # topo_dir = os.path.join(os.environ["CLAW"], 'geoclaw', 'sandy','bathy')
-    topo_atlantic = os.path.join(scratch_dir,'atlantic_1min.tt3')
-    topo_ny = os.path.join(scratch_dir,'newyork_3s.tt3')
-    topo_data.topofiles.append([3,topo_atlantic])
-    topo_data.topofiles.append([3,topo_ny])
-    
-
+    # Change these paths to where you keep topography.  Here we are using an
+    # ASCII file for the larger domain and a finer netCDF file as input
+    topo_dir = Path(os.environ["DATA_PATH"]) / "topography"
+    topo_atlantic = topo_dir /  "atlantic_1min.tt3"
+    topo_ny = topo_dir / "atlantic" / "sandy_bathy" / "ny_area.nc"
+    topo_data.topofiles.append([3, topo_atlantic])
+    # The netCDF file in this case did not have vertical units specified, but we
+    # know they are meters.  Telling the TopoFile to assume these units avoids a
+    # warning about the missing units (it would otherwise just complain and
+    # assume meters)
+    topo_data.topofiles.append(topotools.TopoFile(topo_ny, assume_units='m'))
 
     # ================
     #  Set Surge Data

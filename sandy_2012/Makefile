@@ -20,7 +20,8 @@ SETPLOT_FILE = setplot.py      # File containing function to set plots
 PLOTDIR = _plots               # Directory for plots
 
 # Environment variable FC should be set to fortran compiler, e.g. gfortran
-FFLAGS ?=
+FFLAGS += -DNETCDF $(NETCDF_FFLAGS)
+LFLAGS += $(FFLAGS) $(NETCDF_LFLAGS)
 
 # ---------------------------------
 # package sources for this program:
