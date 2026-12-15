@@ -4,9 +4,9 @@
 Florence `setrun_validation.py` and `make validation` added; convergence study
 on the 1′ topography (§8); datum, topography and gauge-position study with the
 2023 Coastal Relief Model (§8.1). `sea_level` set to 0 (NAVD88). Before Stage 1
-closes: move gauges to the station positions, and decide refinement along the
-Cape Fear and whether the harbour-sited gauges (Hatteras, Oregon Inlet) stay
-(§8.1). Open: error measures (§5.2), and where the broader historical-record
+closes: the Cape Fear refinement run (set up, to run on Pike). Gauges moved to
+the station positions, except Hatteras and Oregon Inlet Marina, which are moved
+to the nearest open water (§8.1). Open: error measures (§5.2), and where the broader historical-record
 tools live (§5.3).*
 
 ## 1. Problem
@@ -296,7 +296,8 @@ Findings:
 **Gauge positions.** Every gauge in `setrun.py` is 2.6–10.7 km from its
 station (Springmaid 6.9 km; Trent 10.7 km, in the Neuse rather than at the US
 70 bridge in New Bern). The study records both positions: setrun (1–8) and
-station (11–18).
+station (11–18). **Done 2026-12-15:** `setrun.py` now uses the station
+positions (CO-OPS metadata for 1–6, USGS site records for 7–8).
 
 **Runs.** `setrun_validation.py` plus `sea_level = 0`; CRM 2023 cropped to
 79.2–75.3°W, 33.4–36.2°N, block-averaged to 3″, plus 1″ patches 0.1° square
@@ -330,12 +331,26 @@ Findings:
   a coarse, wide channel and gave 0.9 m. Likely cause, not yet tested: only
   the 0.02° box at the gauge is forced to the finest level, and the river
   between the mouth and Wilmington (300–500 m wide near the city) refines
-  only where flagged, so it may be choked at level 5 (0.31′ ≈ 570 m).
+  only where flagged, so it may be choked at level 5 (0.31′ ≈ 570 m). Next
+  run (2026-12-15, on Pike): level 6 forced along the river from −12 h, in
+  two boxes: 78.03–77.90°W, 33.84–34.06°N and 77.99–77.92°W,
+  34.06–34.25°N.
 - **Hatteras and Oregon Inlet Marina are harbour gauges.** At their station
   positions they are on land at L6 on 3″/1″ topography, and the setrun
   positions sit in water bodies that barely respond (peak ≤ 0.04 m). They
   need cells finer than ~70 m, or must be replaced by a nearby open-water
-  point. That replacement would be a manual, recorded choice, not automatic snapping (§5.1).
+  point. From the 1″ CRM, the nearest water connected to the sound is
+  48 m (Hatteras) and 50 m (Oregon Inlet) away. Water at least 200 m wide,
+  about 3 level-6 cells, is 150 m and 830 m away. Level 7 (≈ 6–7 m
+  cells, four times finer than the 1″ data) in a ~1 km box at each, from
+  −12 h to +36 h, is estimated at 2–3 × 10¹⁰ cell updates. That is about
+  +40–60 min on the 84-min level-6 run, at the level-6 rate of
+  8.8 × 10⁶ updates/s.
+  **Decided 2026-12-15: move both, and keep level 6.** Hatteras moves 150 m, to
+  (−75.7049, 35.2099), bed −1.7 m. Oregon Inlet Marina moves 830 m east, to
+  (−75.5393, 35.7976), bed −1.8 m. It goes to open water rather than level 7
+  because its signal is small (0.6 m observed). Both moves are recorded in
+  `setrun.py`. They are manual and documented, not automatic snapping (§5.1). That replacement would be a manual, recorded choice, not automatic snapping (§5.1).
 - **The NOAA gauges are low by 0.2–0.7 m where resolved (1, 3, 4).** The
   pre-storm residual offset (≤ 0.07 m at these three) and the datum (≤ 0.1 m)
   explain little of it. Remaining candidates: tides (no tide forcing), waves

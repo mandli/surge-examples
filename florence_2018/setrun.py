@@ -455,23 +455,35 @@ def setrun(claw_pkg='geoclaw'):
     rr.write(rr_name + '.data')
     
     # == setgauges.data values ==
+    # Station positions: NOAA CO-OPS metadata (1-6) and USGS site records
+    # (7, 8), except gauges 5 and 6, moved to open water as noted below.
+    # Before 2026-12 these were rounded positions 2.6-10.7 km away.
     # for gauges append lines of the form  [gaugeno, x, y, t1, t2]
     # Springmaid Pier gauge
-    rundata.gaugedata.gauges.append([1,-78.85,33.68,clawdata.t0,clawdata.tfinal])
+    rundata.gaugedata.gauges.append([1,-78.9183,33.655,clawdata.t0,clawdata.tfinal])
     # Wilmington gauge
-    rundata.gaugedata.gauges.append([2,-77.95,34.27,clawdata.t0,clawdata.tfinal])
+    rundata.gaugedata.gauges.append([2,-77.9533,34.2267,clawdata.t0,clawdata.tfinal])
     # Wrightsville Beach gauge
-    rundata.gaugedata.gauges.append([3,-77.80,34.18,clawdata.t0,clawdata.tfinal])
+    rundata.gaugedata.gauges.append([3,-77.7867,34.2133,clawdata.t0,clawdata.tfinal])
     # Beaufort gauge
-    rundata.gaugedata.gauges.append([4,-76.65,34.7,clawdata.t0,clawdata.tfinal])
-    # Hatteras gauge
-    rundata.gaugedata.gauges.append([5,-75.70,35.25,clawdata.t0,clawdata.tfinal])
-    # Oregon Inlet Marina gauge
-    rundata.gaugedata.gauges.append([6,-75.57,35.78,clawdata.t0,clawdata.tfinal])
+    rundata.gaugedata.gauges.append([4,-76.6707,34.7173,clawdata.t0,clawdata.tfinal])
+    # Hatteras gauge. Moved 150 m from the station (-75.7042, 35.2086),
+    # which is on land (+2.0 m NAVD88) in the 1" CRM, to the nearest water
+    # connected to Pamlico Sound that is at least 200 m wide (3 level-6
+    # cells), bed -1.7 m. See dev/design/validation_suite.md, 8.1.
+    rundata.gaugedata.gauges.append([5,-75.7049,35.2099,clawdata.t0,clawdata.tfinal])
+    # Oregon Inlet Marina gauge. Moved 830 m east from the station
+    # (-75.5482, 35.7957), which is on land (+0.4 m NAVD88) in the 1" CRM
+    # beside a marina basin that reaches the sound only through water
+    # narrower than 200 m, to the nearest open water at least 200 m wide,
+    # bed -1.8 m. Resolving the basin instead needs level 7, an estimated
+    # 20-30 min more per run, for an observed peak of 0.6 m. See
+    # dev/design/validation_suite.md, 8.1.
+    rundata.gaugedata.gauges.append([6,-75.5393,35.7976,clawdata.t0,clawdata.tfinal])
     # Pamlico River gauge
-    rundata.gaugedata.gauges.append([7,-77.04,35.525,clawdata.t0,clawdata.tfinal])
+    rundata.gaugedata.gauges.append([7,-77.0619,35.5433,clawdata.t0,clawdata.tfinal])
     # Trent River gauge
-    rundata.gaugedata.gauges.append([8,-76.96,35.03,clawdata.t0,clawdata.tfinal])
+    rundata.gaugedata.gauges.append([8,-77.0367,35.1026,clawdata.t0,clawdata.tfinal])
 
     # Force the gauges to also record the wind and pressure fields
     #rundata.gaugedata.aux_out_fields = [4, 5, 6]

@@ -442,7 +442,7 @@ def setplot(plotdata):
     plotaxes = plotfigure.new_plotaxes()
     plotaxes.title = 'Gauge Locations (1-3)'
     plotaxes.scaled = True
-    plotaxes.xlimits = [-78.9, -77.6]
+    plotaxes.xlimits = [-79.0, -77.6]
     plotaxes.ylimits = [33.6, 34.4]
     plotaxes.afteraxes = gauge_location_afteraxes
     surge.add_surface_elevation(plotaxes, bounds=surface_limits)
