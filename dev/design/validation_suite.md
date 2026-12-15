@@ -1,9 +1,13 @@
 # Validation tier for the surge examples — design
 
-*Status: **planned** (2026-12-14). Stage 0 done: example index in `README.md`
-(commit 36fe7bc), feature table in `FEATURES.md`. Run-mode mechanism decided
-(§3). Staged plan in §7; next is Stage 1 (Florence framework). Open: error
-measures (§5.2), and where the broader historical-record tools live (§5.3).*
+*Status: **in progress** (2026-12-15). Stage 0 done. Stage 1 underway:
+Florence `setrun_validation.py` and `make validation` added; convergence study
+on the 1′ topography (§8); datum, topography and gauge-position study with the
+2023 Coastal Relief Model (§8.1). `sea_level` set to 0 (NAVD88). Before Stage 1
+closes: move gauges to the station positions, and decide refinement along the
+Cape Fear and whether the harbour-sited gauges (Hatteras, Oregon Inlet) stay
+(§8.1). Open: error measures (§5.2), and where the broader historical-record
+tools live (§5.3).*
 
 ## 1. Problem
 
@@ -203,7 +207,7 @@ wind/pressure field interpolation work is under way.
 | Stage | Work | Where | Depends on | State |
 |---|---|---|---|---|
 | 0 | Feature table, example index, this plan | here | — | **done** 2026-12-14 |
-| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | not started |
+| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions and Cape Fear refinement pending |
 | 2 | Dry-gauge check; CO-OPS retry with back-off (§5.1) | GeoClaw, two small PRs | — | not started |
 | 3 | Error measures: candidate set with citations, decisions in §5.2, implementation and synthetic-series tests, applied to Florence, stored results (§5.4) | design here; code location decided by then | 1 | not started |
 | 4 | Ike convergence study, shared with the historical-record study; reconcile GeoClaw `ike` and `ike_2008` | here + GeoClaw | 1, 2 | not started |
@@ -211,3 +215,134 @@ wind/pressure field interpolation work is under way.
 | 6 | Validation with gridded (data-based) wind and pressure; `isaac` gridded demonstration | here + GeoClaw | **interpolation work** | blocked |
 | 7 | Historical-record (HURDAT2/IBTrACS) validation and tools (§5.3) | decide then | publication | deferred |
 | — | GeoClaw demonstration examples for the gaps in `FEATURES.md` (wind-model comparison, Southern Hemisphere storm, extended `ike`) | GeoClaw | — (gridded demo: Stage 6) | not started; any time |
+
+## 8. Stage 1 results: Florence convergence (2026-12-14)
+
+`amr_levels_max` 3 → 6 from `setrun_validation.py`, 1′ topography
+(`atlantic_1min.tt3`), 10 OpenMP threads, `-O3`. Peak η at each gauge (model,
+including the 0.28 m initial `sea_level`); the observed column is for context
+only, because its basis is mixed (NOAA tide residuals, USGS total water level;
+see §5.2).
+
+| Gauge | L3 | L4 | L5 | L6 | Observed |
+|---|---|---|---|---|---|
+| 1 Springmaid Pier | 0.55 | 0.50 | 0.49 | 0.49 | 0.59 |
+| 2 Wilmington | 0.41 | 0.61 | 1.17 | 1.15 | 1.51 |
+| 3 Wrightsville Beach | 0.99 | 1.00 | 1.01 | 1.04 | 1.21 |
+| 4 Beaufort | 1.47 | 1.43 | 1.32 | 1.30 | 1.68 |
+| 5 Hatteras | 0.54 | 0.48 | 0.51 | 0.50 | 0.49 |
+| 6 Oregon Inlet Marina | 0.41 | 0.42 | 0.47 | 0.47 | 0.59 |
+| 7 Pamlico River | dry | 1.55 | 3.00 | 3.07 | 2.30 |
+| 8 Trent River | 2.48 | 2.38 | 2.87 | 2.95 | 3.17 |
+| **Wall time** | 24 s | 41 s | 458 s | 68 min | |
+
+L5 and L6 include the open-ocean cap below. Without it, L5 took 716 s with peaks
+within 0.05 m of the capped run.
+
+Findings:
+
+- **Open-coast gauges (1, 3–6) are converged by level 4; river and estuary
+  gauges (2, 7, 8) by level 5.** From L5 to L6 every peak moves by ≤ 0.08 m;
+  from L4 to L5 the river gauges moved by 0.5–1.5 m. Level 5 is therefore the
+  validation level *on this topography*. Level 5 cells (0.31′) are already
+  finer than the 1′ topography, so this is convergence of the numerics on a
+  fixed coastline, not of the geography. A 3″ source (NCEI Coastal Relief
+  Model vol. 2 covers 85–68°W, 31–40°N, so every Florence gauge) would make
+  level 6 resolve real river geometry; the study should be repeated with it.
+- **Peak timing is not a robust measure on its own.** Wilmington's peak moved
+  from +30.7 h to +24.4 h between L5 and L6 while its height changed by
+  0.02 m: the maximum is broad. Supports §5.2's case for more than peak
+  height and time.
+- **Open-ocean refinement was the dominant cost, and it did not affect the
+  gauges.** `wave_tolerance = 0.5` m is below the inverse-barometer rise under
+  the eye, and outside every region a cell may refine to `amr_levels_max`, so
+  the eye was carried at the finest level across 5.5 km of water from the
+  first hour. At L6 that was ~800,000 cells and a ~0.3 s time step for every
+  level-6 grid; the uncapped L6 run had simulated 6 of 84 hours after 3.9 h
+  and was stopped. A domain-wide region capping refinement at level 4 (the
+  open-coast converged level) fixes it. This is likely in other examples with
+  low `wave_tolerance` and high `amr_levels_max`.
+- Further savings not yet tested (each changes results, so each needs the
+  same check): the Wilmington and Pamlico boxes force levels 5–6 from 48 h
+  before landfall; the Outer Banks flag region allows level 7, finer than the
+  topography; 84 full-domain output frames where a validation run may need
+  only gauges and fgmax.
+
+### 8.1 Datum, topography and gauge positions (2026-12-15)
+
+**Datums.** All comparisons are now in NAVD88.
+
+- NOAA gauges are compared as residuals (observed − predicted), so they don't depend on a datum.
+  USGS Pamlico (02084472) is gage height on a gage datum of −1 ft NAVD88
+  (USGS site record), the −0.3048 m shift already applied; USGS Trent
+  (02092576) is reported in NAVD88.
+- Mean water level 12 Aug – 10 Sep 2018 at the six NOAA gauges was −0.07 to
+  +0.19 m NAVD88 (mean residual −0.01 to +0.16 m), and tidal MSL (1983–2001
+  epoch) is 0.02–0.18 m below NAVD88 (CO-OPS datums, VDatum). So
+  `sea_level = 0` is right to about 0.1 m. The previous 0.28 m was a Gulf
+  summer value and has been removed from `setrun.py`. Peaks fall by about
+  0.28 m at every gauge, as expected (L5, 1′: column `1′ L5` below against
+  §8).
+- `atlantic_1min.tt3` has no stated vertical datum; treated as nominal MSL.
+- The 2023 CRM (vol. 2, 1″, 83–68°W, 32–39°N) is on **EGM2008**. EGM2008 zero
+  is 0.19–0.26 m above NAVD88 at the eight gauges (VDatum), so used unshifted
+  it acts like `sea_level ≈ +0.2` m. The study shifts it by +0.23 m.
+- Tides: half-range 0.6–0.9 m at Springmaid, Wilmington, Wrightsville and
+  Beaufort, 0.06–0.14 m at Hatteras and Oregon Inlet, small at the estuary
+  gauges. Wilmington's peak residual (1.51 m) fell at low tide; a tide-free
+  model compared with residuals has a known bias there from tide–surge
+  interaction.
+
+**Gauge positions.** Every gauge in `setrun.py` is 2.6–10.7 km from its
+station (Springmaid 6.9 km; Trent 10.7 km, in the Neuse rather than at the US
+70 bridge in New Bern). The study records both positions: setrun (1–8) and
+station (11–18).
+
+**Runs.** `setrun_validation.py` plus `sea_level = 0`; CRM 2023 cropped to
+79.2–75.3°W, 33.4–36.2°N, block-averaged to 3″, plus 1″ patches 0.1° square
+around each station; level forced to `amr_levels_max` in a 0.02° box at each
+station from −1 day. Peak η (m, NAVD88), with the gauge's median bed
+elevation where it matters:
+
+| Gauge | 1′ L5 | CRM L5 | CRM L6 | Observed |
+|---|---|---|---|---|
+| 1 Springmaid, setrun / station | 0.26 / 0.25 | 0.26 / 0.24 | 0.24 / 0.27 | 0.59 (+35.8 h, window end) |
+| 2 Wilmington | 0.94 / 0.88 | 0.08 / 0.79 (B −0.3) | 0.27 / 0.33 | 1.51 |
+| 3 Wrightsville Beach | 0.78 / 0.87 | 0.76 / 0.82 | 0.88 / 0.98 | 1.21 |
+| 4 Beaufort | 1.05 / 1.17 | 0.98 / 0.70 | 0.91 / 1.01 | 1.68 |
+| 5 Hatteras | 0.20 / 0.26 | 0.04 / 0.04 | 0.03 / dry (B +0.6) | 0.49 |
+| 6 Oregon Inlet Marina | 0.21 / 0.08 | dry / dry | 0.03 / dry (B +0.1) | 0.59 |
+| 7 Pamlico River | 2.67 / 2.78 | 1.99 / 2.01 | 2.03 / 2.04 | 2.30 |
+| 8 Trent River | 2.51 / 3.03 | 2.17 / 2.37 | 2.16 / 2.43 | 3.17 |
+| **Wall time** | 451 s | 428 s | 84 min | |
+
+Findings:
+
+- **The estuary gauges are not the problem.** Pamlico and Trent change by
+  ≤ 0.06 m from CRM L5 to L6 at both positions. Pamlico at Washington sits
+  in the estuary (~3 m deep), not in a narrow river; the Trent channel
+  (~2.3 m deep at the bridge) shows at 1″ and averages to land at 3″, hence
+  the 1″ patches. Pamlico is within 0.3 m of the observation; Trent is
+  0.7 m low, and its observed peak (−3.2 h) may carry river discharge.
+- **Wilmington is not converged on CRM.** 0.08 → 0.27 m (setrun position) and
+  0.79 → 0.33 m (station) from L5 to L6, against 1.51 m observed with
+  the timing about right (+14 h vs +16.6 h). On the 1′ grid the Cape Fear is
+  a coarse, wide channel and gave 0.9 m. Likely cause, not yet tested: only
+  the 0.02° box at the gauge is forced to the finest level, and the river
+  between the mouth and Wilmington (300–500 m wide near the city) refines
+  only where flagged, so it may be choked at level 5 (0.31′ ≈ 570 m).
+- **Hatteras and Oregon Inlet Marina are harbour gauges.** At their station
+  positions they are on land at L6 on 3″/1″ topography, and the setrun
+  positions sit in water bodies that barely respond (peak ≤ 0.04 m). They
+  need cells finer than ~70 m, or must be replaced by a nearby open-water
+  point. That replacement would be a manual, recorded choice, not automatic snapping (§5.1).
+- **The NOAA gauges are low by 0.2–0.7 m where resolved (1, 3, 4).** The
+  pre-storm residual offset (≤ 0.07 m at these three) and the datum (≤ 0.1 m)
+  explain little of it. Remaining candidates: tides (no tide forcing), waves
+  (no setup), and the parametric wind and pressure fields. The data-driven
+  fields wait on the interpolation work (Stage 6). No conclusion yet.
+- `setrun_validation.py` still uses the 1′ topography at level 5 (§8). Moving
+  it to CRM needs the gauge positions and Cape Fear refinement settled first,
+  and a way to get the topography: the 2023 CRM is 1.6 GB per volume, so a
+  fetch-and-crop step (as in `make topo`) is needed.
+

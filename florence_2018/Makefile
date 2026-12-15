@@ -49,7 +49,17 @@ SOURCES =   $(RIEMANN)/rpn2_geoclaw.f   $(RIEMANN)/rpt2_geoclaw.f   $(RIEMANN)/g
 # Include Makefile containing standard definitions and make options:
 include $(CLAWMAKE)
 
-.PHONY: topo all
+.PHONY: topo all validation
+
+# Validation run: setrun_validation.py, written to its own output and plot
+# directories.  The .data/.output/.plots stamps are shared with the quick
+# run, so this uses the unconditional data/output/plots rules and then
+# removes the stamps; the next "make .plots" then rebuilds the quick run's
+# data files instead of reusing the validation ones.
+validation: $(EXE)
+	$(MAKE) data output plots SETRUN_FILE=setrun_validation.py \
+	    OUTDIR=_output_validation PLOTDIR=_plots_validation
+	rm -f .data .output .plots
 
 # Construct the topography data
 topo:

@@ -514,7 +514,11 @@ def setgeo(rundata):
     geo_data.friction_depth = 1e10
 
     # == Algorithm and Initial Conditions ==
-    geo_data.sea_level = 0.28  # Due to seasonal swelling of gulf
+    # Still water at the topography's zero. The 0.28 m used before was a
+    # summer (thermal expansion) value for the Gulf of Mexico. At the six
+    # NOAA gauges here, mean water level for 12 Aug - 10 Sep 2018 was
+    # -0.07 to +0.19 m NAVD88.
+    geo_data.sea_level = 0.0
     geo_data.dry_tolerance = 1.e-2
 
     # Refinement Criteria
