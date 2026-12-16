@@ -44,9 +44,11 @@ pyclaw.log
 .output
 .plots
 .data
-_output
-_plots
+_output*
+_plots*
 xgeoclaw
 
 # Jupyter
 .ipynb_checkpoints
+# Validation run directories (run_validation.sh)
+_validation/

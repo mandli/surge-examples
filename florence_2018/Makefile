@@ -17,6 +17,7 @@ SETRUN_FILE = setrun.py        # File containing function to make data
 OUTDIR = _output               # Directory for output
 SETPLOT_FILE = setplot.py      # File containing function to set plots
 PLOTDIR = _plots               # Directory for plots
+PYTHON ?= python3              # Python used by the topo targets
 
 # Environment variable FC should be set to fortran compiler, e.g. gfortran
 
@@ -49,7 +50,7 @@ SOURCES =   $(RIEMANN)/rpn2_geoclaw.f   $(RIEMANN)/rpt2_geoclaw.f   $(RIEMANN)/g
 # Include Makefile containing standard definitions and make options:
 include $(CLAWMAKE)
 
-.PHONY: topo all validation
+.PHONY: topo check-topo all validation
 
 # Validation run: setrun_validation.py, written to its own output and plot
 # directories.  The .data/.output/.plots stamps are shared with the quick
@@ -61,9 +62,17 @@ validation: $(EXE)
 	    OUTDIR=_output_validation PLOTDIR=_plots_validation
 	rm -f .data .output .plots
 
-# Construct the topography data
+# Build the validation topography from the NCEI 2023 Coastal Relief Model:
+# fetches volume 2 if it is not already under $DATA_PATH, then crops, block
+# averages to 3" and cuts a 1" patch at each gauge.  See get_topo.py.  The
+# quick run in setrun.py does not need this; it uses atlantic_1min.tt3.
 topo:
-	../bathy/get_bathy.py ../bathy/
+	$(PYTHON) get_topo.py
+
+# Checks in get_topo.py that do not need the CRM: the coarsening, the
+# cell-registered indexing, the gap filling and the file round trip.
+check-topo:
+	$(PYTHON) get_topo.py --self-test
 
 -all: 
 	$(MAKE) topo

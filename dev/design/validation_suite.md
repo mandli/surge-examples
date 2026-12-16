@@ -3,11 +3,14 @@
 *Status: **in progress** (2026-12-15). Stage 0 done. Stage 1 underway:
 Florence `setrun_validation.py` and `make validation` added; convergence study
 on the 1′ topography (§8); datum, topography and gauge-position study with the
-2023 Coastal Relief Model (§8.1). `sea_level` set to 0 (NAVD88). Before Stage 1
-closes: the Cape Fear refinement run (set up, to run on Pike). Gauges moved to
-the station positions, except Hatteras and Oregon Inlet Marina, which are moved
-to the nearest open water (§8.1). Open: error measures (§5.2), and where the broader historical-record
-tools live (§5.3).*
+2023 Coastal Relief Model (§8.1). `sea_level` set to 0 (NAVD88). Gauges moved
+to the station positions, except Hatteras and Oregon Inlet Marina, which are
+moved to the nearest open water (§8.1). `get_topo.py` and `make topo` build
+the CRM topography and reproduce the bed elevations §8.1 recorded (§8.2). The
+lost Cape Fear setup was recovered and merged into tracked files, and the two
+topographies agree (§8.4). Before Stage 1 closes: the Cape Fear run and its
+control, and a convergence sweep on CRM. Open: error measures (§5.2), and where the broader
+historical-record tools live (§5.3).*
 
 ## 1. Problem
 
@@ -207,7 +210,7 @@ wind/pressure field interpolation work is under way.
 | Stage | Work | Where | Depends on | State |
 |---|---|---|---|---|
 | 0 | Feature table, example index, this plan | here | — | **done** 2026-12-14 |
-| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions and Cape Fear refinement pending |
+| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and running (§8.4); CRM convergence sweep pending |
 | 2 | Dry-gauge check; CO-OPS retry with back-off (§5.1) | GeoClaw, two small PRs | — | not started |
 | 3 | Error measures: candidate set with citations, decisions in §5.2, implementation and synthetic-series tests, applied to Florence, stored results (§5.4) | design here; code location decided by then | 1 | not started |
 | 4 | Ike convergence study, shared with the historical-record study; reconcile GeoClaw `ike` and `ike_2008` | here + GeoClaw | 1, 2 | not started |
@@ -357,7 +360,129 @@ Findings:
   (no setup), and the parametric wind and pressure fields. The data-driven
   fields wait on the interpolation work (Stage 6). No conclusion yet.
 - `setrun_validation.py` still uses the 1′ topography at level 5 (§8). Moving
-  it to CRM needs the gauge positions and Cape Fear refinement settled first,
-  and a way to get the topography: the 2023 CRM is 1.6 GB per volume, so a
-  fetch-and-crop step (as in `make topo`) is needed.
+  it to CRM needed a way to get the topography first; that now exists (§8.2).
 
+### 8.2 Topography step, and the loss of the CRM setup (2026-12-15)
+
+**The §8.1 setup was never committed, and is gone.** `setrun_validation.py`
+has only ever had its one committed form (1′, level 5, ocean cap): the CRM
+crop, the 1″ patches, the gauge boxes and the proposed Cape Fear river boxes
+lived only in a working directory on another machine, and only their
+*parameters* survive, in §8.1 above. A `make validation` on Pike on
+2026-12-15 therefore ran the committed 1′ level-5 configuration, reproducing
+§8's "1′ L5" column at the station positions (Springmaid 0.20, Wilmington
+0.88, Wrightsville 0.86, Beaufort 1.17, Hatteras 0.26, Oregon Inlet 0.08,
+Pamlico 2.79, Trent 3.04 m), which confirms only that the Hatteras and Oregon
+Inlet moves are sub-cell on a 1.85 km grid and so change nothing there.
+
+This is the argument for §5.4 covering the **setup** and not only the numbers:
+a recorded result whose configuration is not in the repository cannot be
+reproduced or trusted later, however carefully the numbers were written down.
+
+**`florence_2018/get_topo.py`, run by `make topo`**, rebuilds the topography
+from §8.1's parameters: fetch CRM volume 2 (1.6 GB, NCEI THREDDS) if absent,
+crop to 79.2–75.3°W, 33.4–36.2°N, block-average 1″ → 3″, and cut a 0.1°
+square 1″ patch at each gauge, with the gauge positions parsed from
+`setrun.py` so the patches cannot drift from the gauges. It writes a
+provenance file beside the output recording the source, extents and datum.
+
+Points worth keeping:
+
+- **Block averages, not `coarsen`.** GeoClaw's `coarsen` topofile attribute
+  subsamples (`topo_module.f90`), which aliases 1″ bathymetry; the coarsening
+  has to happen offline. A block mean is exact for any field linear across
+  the block, which is the self-test's main check.
+- **The files stay on EGM2008**, as published, and `setrun` applies
+  `z_shift = 0.23` (§8.1). Keeping the shift in `setrun` leaves the datum
+  choice where its justification is written, and the file as distributed.
+- **The CRM has a NoData hole** at 79.2–79.0°W, 36.0–36.2°N — its land
+  coverage stops beyond the coastal flood zone. It is 182 km from the nearest
+  gauge and ringed by ground 90–224 m up, and cropping it out would discard
+  real coastline either south of Springmaid or in upper Albemarle Sound, so
+  it is filled with dry land (159.6 m, the median of its border). The fill
+  refuses to run unless the hole is under 1% of the window and every cell
+  bordering it is above 10 m.
+- **Verification.** The rebuilt topography reproduces every bed elevation
+  §8.1 recorded, to within 0.04 m: Hatteras station +1.96 m against +2.0
+  (land), the moved Hatteras −1.71 against −1.7, Oregon Inlet station +0.38
+  against +0.4 (land), the moved Oregon Inlet −1.76 against −1.8, Pamlico
+  −3.10 against ~3 m deep, Trent −2.34 against ~2.3 m. These were recorded in
+  NAVD88, so they check the datum shift too. The 3″ file gives +0.25 m at the
+  Trent bridge against −2.34 m at 1″, confirming §8.1's reason for the
+  patches. `make check-topo` runs the analytic checks (block mean of a linear
+  field, mean conservation, mask handling, cell-registered indexing, gap-fill
+  guards, file round trip) without needing the CRM.
+- A cell-registration bug this caught: a crop boundary sits on a cell *edge*,
+  where the two neighbouring centres are equidistant, so rounding to the
+  nearest centre picked between them on floating-point noise
+  ((−75.3 + 83) × 3600 = 27719.999999999985) and left the window one cell
+  short of tiling into 3″ blocks.
+
+Still to do before Stage 1 closes: put the CRM files and `z_shift` into
+`setrun_validation.py`, rebuild the Cape Fear river boxes (level 6 from −12 h
+over 78.03–77.90°W, 33.84–34.06°N and 77.99–77.92°W, 34.06–34.25°N) and run
+it.
+
+### 8.3 Dry gauges in the committed configuration (2026-12-15)
+
+From the gauge records of the 1′ level-5 run above, not previously noted:
+
+- **Gauge 1 is dry for its first 24 h.** From −47.9 to −24.0 h it sits at
+  level 2, where the bed is +3.52 m, and reports land. `Region_Coast_SC`
+  starts at −24 h while `Region_Coast_NC` starts at −48 h.
+- **Gauge 7** has a bed of +0.61 m on the 1′ topography and is dry for 49% of
+  the record, wetting only during the surge.
+- **Gauge 8** is dry 85% of the time whenever it is at level 4 (bed +0.10 m);
+  it is wet only where level 5 covers it, −14.3 to +24.0 h.
+
+All three are §2.1 item 3 in the current configuration, and all three are
+what the Stage 2 dry-gauge check (§5.1) is meant to surface automatically.
+
+### 8.4 The recovered setup, and what is now tracked (2026-12-15)
+
+The §8.1 bundle turned up on the laptop Desktop, complete: `make_topo.py`,
+`setrun_capefear.py`, `run.sh`, a README and the built topography. It had
+lived in `.plans/florence_capefear/`, which is git-ignored and ephemeral by
+design, and its README's `rsync` step was never run — Pike got a fresh clone
+instead, and a fresh clone cannot contain `.plans/` by construction. That is
+the whole mechanism of the loss, and the argument for §5.4 covering the
+configuration and not only the numbers.
+
+**The two topographies agree**, which is a stronger check than §8.2's
+comparison against recorded bed elevations: same 4680 × 3360 lattice and
+`xlower`, a median difference of 2 mm (`%.2f` against `%.3f` rounding), and
+the only cells differing by more than 2 cm are the 0.366% in the NoData
+corner, where the two fills differ by construction. All eight 1″ patches agree
+to 0.005 m. Two independent implementations of §8.1's parameters give the same
+field.
+
+Merged into tracked files, keeping the better of each:
+
+- `setrun_validation.py` now carries the whole study behind two environment
+  switches, `LEVEL` (default 6) and `CAPEFEAR` (default 1), rather than a
+  separate scratch setrun: the CRM topography, a forced 0.02° box at each
+  gauge from −1 d, and the two Cape Fear river boxes from −12 h.
+- `run_validation.sh` gives each run its own directory holding its `.data`
+  files beside its `_output`, which removes the §3.1 stamp-sharing trap
+  instead of working around it, and writes a `timing.json` (wall seconds,
+  threads, host). Stage 5's CI decision needs measured costs.
+- Adopted from the bundle: `%.2f` in the topography files (1 cm is already
+  below CRM accuracy; 97 MB rather than 140 MB).
+- Kept from ours: the guarded constant gap fill, which refuses to fill a hole
+  over water, rather than interpolating the 1′ grid. The bundle's fill also
+  assigned 1′ values after the +0.23 m shift, so its filled cells sat on a
+  different datum than the rest of its file — harmless 180 km inland at 150 m
+  elevation, but the kind of thing a guard is for.
+- Kept from ours: the CRM files stay on EGM2008 with `z_shift = 0.23` applied
+  in setrun, rather than baked into the file.
+
+**Method, adopted from the bundle's README: every Cape Fear result is paired
+with a control.** `CAPEFEAR=0` at the same level with the same gauges
+separates the river refinement's effect from the gauge moves, which otherwise
+change at the same time. A single run would not be interpretable.
+
+Still open after this: the validation level on CRM (§8.1 showed Wilmington
+unconverged from 5 to 6, so a sweep is needed, not a single level), and the
+datum step of up to about 0.2 m where the CRM window meets the 1′ base grid —
+over 100 km from every gauge, but worth revisiting if the validation domain is
+ever shrunk to the CRM window.
