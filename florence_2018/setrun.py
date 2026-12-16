@@ -465,8 +465,16 @@ def setrun(claw_pkg='geoclaw'):
     rundata.gaugedata.gauges.append([2,-77.9533,34.2267,clawdata.t0,clawdata.tfinal])
     # Wrightsville Beach gauge
     rundata.gaugedata.gauges.append([3,-77.7867,34.2133,clawdata.t0,clawdata.tfinal])
-    # Beaufort gauge
-    rundata.gaugedata.gauges.append([4,-76.6707,34.7173,clawdata.t0,clawdata.tfinal])
+    # Beaufort gauge. Moved 77 m from the station (-76.6707, 34.7173). The
+    # station is in water in the 1" CRM (bed -1.86 m NAVD88) but sits on a
+    # channel edge, so the level-6 cell holding it averages to -0.25 m and its
+    # neighbours reach +2.73 m: in the level-6 run of 2026-12-16 that cell was
+    # dry for 24% of the record, from -24.0 to -9.3 h, through the run-up to
+    # landfall. Moved to the nearest water connected to open water that is at
+    # least 200 m wide (3 level-6 cells), where the level-6 cell averages
+    # -3.23 m and all eight neighbouring cells are below -3.2 m. Same
+    # criterion as gauges 5 and 6. See dev/design/validation_suite.md, 8.5.
+    rundata.gaugedata.gauges.append([4,-76.6699,34.7174,clawdata.t0,clawdata.tfinal])
     # Hatteras gauge. Moved 150 m from the station (-75.7042, 35.2086),
     # which is on land (+2.0 m NAVD88) in the 1" CRM, to the nearest water
     # connected to Pamlico Sound that is at least 200 m wide (3 level-6

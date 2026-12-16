@@ -550,11 +550,16 @@ Pike, 8 threads, `-O3 -fopenmp`: 9397 s and 8294 s, so the river boxes cost
 - **Beaufort (4) is dry for 24% of its record at level 6 with its box
   active**, from −24.0 to −9.3 h, during the run-up to landfall. The other
   gauges are dry only before −24 h, when the forced box has not started, which
-  does not affect the surge window. Beaufort's cell-average bed is −1.17 m
-  where the 1″ point value at the station is −1.86 m, so the cell straddles
-  shallower ground and drains. Under §2.1 item 3 it is not yet a usable
-  validation gauge: it needs relocation to open water, as Hatteras and Oregon
-  Inlet got, or resolution finer than level 6.
+  does not affect the surge window. The station is in water in the 1″ CRM
+  (−1.86 m), but it sits on a channel edge: the level-6 cell holding it
+  averages to −0.25 m and its eight neighbours reach +2.73 m.
+  **Decided 2026-12-16: moved 77 m, to (−76.6699, 34.7174)**, the nearest
+  water connected to open water and at least 200 m wide (3 level-6 cells),
+  where the level-6 cell averages −3.23 m and all eight neighbours are below
+  −3.2 m. Same criterion as gauges 5 and 6, and like them manual and recorded,
+  not automatic snapping (§5.1). Note that gauge 4 peaks from before this date
+  are at the station and are not directly comparable; gauge 14 below carries
+  the station position forward.
 - **Moving the harbour gauges fixed dryness but not the signal.** Hatteras and
   Oregon Inlet are wet throughout at their moved positions, but peak at 0.03
   and 0.08 m against 0.49 and 0.59 m observed. Open water was necessary and
@@ -568,6 +573,33 @@ Records: not yet; these two runs predate §5.4's run records. Backfill on
 Pike with `validation_record.py --backfill --commit 2bce053
 florence_2018/_validation/capefear_L6` (and `base_L6`), if `2bce053` is the commit they ran
 from.
+
+### 8.6 Shadow gauges, selective refinement, and the level-7 check (2026-12-16)
+
+Two mechanisms added to `setrun_validation.py` for this:
+
+- **Shadow gauges.** 14, 15 and 16 sit at the pre-move stations of 4, 5 and 6.
+  Moving a gauge is a modelling choice (§5.1), and until now the thing it was
+  traded against — what the station itself would have done at the same
+  resolution — was not measured in the same run. The shadows measure it.
+  Gauges force no refinement by themselves, so they are nearly free.
+- **`FINE_GAUGES`.** The shared gauge-box level stops at 6 even when `LEVEL`
+  is higher, and only the listed gauges are forced to `LEVEL`. Level 7 cells
+  are 0.23″, finer than the 1″ topography, so for a gauge already resolved at
+  level 6 they buy interpolation rather than data. The Cape Fear boxes are
+  capped the same way: the channel is 400–600 m wide and level 6 already spans
+  it with about 7 cells, and those boxes cover roughly 290 km², which at level
+  7 would dominate the run.
+
+**Running: `harbours_L7`** — `LEVEL=7 CAPEFEAR=1
+FINE_GAUGES=4,5,6,14,15,16`. It asks two questions at once: does level 7
+produce a real signal at the harbour gauges, where level 6 gave 0.03 and
+0.08 m against 0.49 and 0.59 m observed; and would level 7 at the *station*
+positions have made the three moves unnecessary. If the shadows match their
+moved counterparts, the moves cost nothing and the limitation is elsewhere; if
+the shadows stay dry or flat, the moves were doing real work.
+
+
 
 **Not established: convergence.** This is one level with the river boxes on.
 Without them, §8.1 went 0.79 m at level 5 to 0.33 m at level 6 — non-monotonic,

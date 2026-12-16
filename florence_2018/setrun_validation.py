@@ -14,10 +14,14 @@ the whole study (``validation_suite.md`` §8.4):
                (§8) settled on 5, but on CRM topography Wilmington was not
                converged from 5 to 6 (§8.1), so the level is still open and
                has to be swept.
-  CAPEFEAR=1   Force the Cape Fear from its mouth to Wilmington to LEVEL.
-               Run with 0 for the control: same gauges, same level, no river
-               boxes, so the river refinement's effect is not confounded with
-               the gauge moves (§8.4).
+  CAPEFEAR=1   Force the Cape Fear from its mouth to Wilmington.  Run with 0
+               for the control: same gauges, same level, no river boxes, so
+               the river refinement's effect is not confounded with the gauge
+               moves (§8.4).
+  FINE_GAUGES  Comma-separated gauge numbers to force to LEVEL rather than to
+               the shared box level (default: none).  Everything else is held
+               at level 6 or coarser, so a LEVEL=7 run costs what the listed
+               gauges cost and not what the whole coast would.
 """
 
 import os
@@ -80,6 +84,19 @@ def setrun(claw_pkg='geoclaw'):
         rundata.topo_data.topofiles.append(
             topotools.TopoFile(path, 3, z_shift=EGM2008_TO_NAVD88))
 
+    # The pre-move position of each relocated gauge, recorded alongside it.
+    # Gauges 4, 5 and 6 were moved to open water because their station cells
+    # dry or barely respond (§8.1, §8.5); these shadows say what the station
+    # position would have done in the same run, which is the only way to tell
+    # whether more resolution would have made the move unnecessary.  Gauges
+    # are cheap; they do not force any refinement by themselves.
+    stations = {14: (-76.6707, 34.7173),    # Beaufort, moved 77 m
+                15: (-75.7042, 35.2086),    # Hatteras, moved 150 m
+                16: (-75.5482, 35.7957)}    # Oregon Inlet, moved 830 m
+    for number, (x, y) in sorted(stations.items()):
+        rundata.gaugedata.gauges.append([number, x, y,
+                                         clawdata.t0, clawdata.tfinal])
+
     # Keep the open ocean at level 4 or coarser.  setrun.py's wave_tolerance
     # (0.5 m) is smaller than the inverse-barometer rise under the eye
     # (~0.6-0.7 m), and outside every region a cell may refine to
@@ -100,14 +117,26 @@ def setrun(claw_pkg='geoclaw'):
                     clawdata.lower[0], clawdata.upper[0],
                     clawdata.lower[1], clawdata.upper[1]])
 
-    # Force the finest level in a 0.02 deg box at each gauge from one day
-    # before landfall.  Without this a gauge sits at whatever level the
-    # flagging happens to give it, which is how gauge 1 came to report land
-    # for the first 24 h of the 1' run (§8.3).  Same boxes as the 2026-12-15
-    # study so the peaks are comparable with §8.1.
+    # Force a level in a 0.02 deg box at each gauge from one day before
+    # landfall.  Without this a gauge sits at whatever level the flagging
+    # happens to give it, which is how gauge 1 came to report land for the
+    # first 24 h of the 1' run (§8.3).  Same boxes as the 2026-12-15 study so
+    # the peaks are comparable with §8.1.
+    #
+    # The shared level stops at 6 even when LEVEL is higher: level 7 cells are
+    # 0.23", finer than the 1" topography, so for a gauge that is already
+    # resolved it buys interpolation rather than data.  FINE_GAUGES lists the
+    # gauges that are *not* resolved at level 6 and so are worth the cost.
+    box_level = min(level, 6)
+    fine = {int(n) for n in os.environ.get("FINE_GAUGES", "").replace(",", " ").split()}
+    unknown = fine - {g[0] for g in rundata.gaugedata.gauges}
+    if unknown:
+        raise ValueError("FINE_GAUGES names gauges that do not exist: %s"
+                         % sorted(unknown))
     for gauge in rundata.gaugedata.gauges:
-        x, y = gauge[1], gauge[2]
-        regions.append([level, level, -86400.0, clawdata.tfinal,
+        number, x, y = gauge[0], gauge[1], gauge[2]
+        this = level if number in fine else box_level
+        regions.append([this, this, -86400.0, clawdata.tfinal,
                         x - 0.01, x + 0.01, y - 0.01, y + 0.01])
 
     # The Cape Fear, from the mouth to Wilmington, from 12 h before landfall.
@@ -119,10 +148,17 @@ def setrun(claw_pkg='geoclaw'):
     # estuary is water between about 78.03W and 77.90W over 33.84-34.06N, and
     # above that the channel (z < -3 m) runs between 77.99W and 77.92W up to
     # Wilmington.
+    #
+    # Capped at level 6 for the same reason as the gauge boxes: the channel is
+    # 400-600 m wide and level 6 (about 65 m cells) already spans it with
+    # roughly 7 cells, while level 7 would be finer than the 1" topography the
+    # channel is drawn from.  It also keeps a LEVEL=7 run affordable - these
+    # boxes cover about 290 km2, which at level 7 would dominate everything
+    # else.
     if cape_fear:
-        regions.append([level, level, -43200.0, clawdata.tfinal,
+        regions.append([box_level, box_level, -43200.0, clawdata.tfinal,
                         -78.03, -77.90, 33.84, 34.06])
-        regions.append([level, level, -43200.0, clawdata.tfinal,
+        regions.append([box_level, box_level, -43200.0, clawdata.tfinal,
                         -77.99, -77.92, 34.06, 34.25])
 
     return rundata
