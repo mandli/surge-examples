@@ -19,6 +19,10 @@
 #                    _validation/NAME here (git-ignored).  Use fast, local
 #                    storage (scratch on a cluster): output is large and is
 #                    not what gets shared.
+#   FINE_GAUGES      Gauges to force to LEVEL rather than the shared box
+#                    level, e.g. "4,5,6,14,15,16" (see setrun_validation.py).
+#                    Recorded: without it two runs differing only in which
+#                    gauges were refined would have identical records.
 #   OMP_NUM_THREADS  Threads.  Recorded.
 #   FFLAGS           Fortran flags.  Default "-O3 -fopenmp".  Recorded.
 #   LFLAGS           Link flags.  Default: FFLAGS (as in Makefile.common).
@@ -62,6 +66,7 @@ REPO=$(git -C "$HERE" rev-parse --show-toplevel)
 NAME=${1:-capefear_L6}
 export LEVEL=${2:-6}
 export CAPEFEAR=${3:-1}
+export FINE_GAUGES=${FINE_GAUGES:-}
 
 # OMP_FLAG in clawutil's Makefile.common is set but never used: OpenMP only
 # happens if -fopenmp is in FFLAGS.  With FFLAGS empty, "make .exe" links
@@ -115,8 +120,8 @@ python "$CLAW/clawutil/src/python/clawutil/runclaw.py" xgeoclaw _output True \
     > run.log 2>&1
 end=$(date +%s)
 
-printf '{"name": "%s", "level": %s, "capefear": %s, "wall_s": %s, "threads": "%s", "fflags": "%s", "lflags": "%s", "host": "%s", "finished": "%s"}\n' \
-    "$NAME" "$LEVEL" "$CAPEFEAR" "$((end-start))" "${OMP_NUM_THREADS:-unset}" \
+printf '{"name": "%s", "level": %s, "capefear": %s, "fine_gauges": "%s", "wall_s": %s, "threads": "%s", "fflags": "%s", "lflags": "%s", "host": "%s", "finished": "%s"}\n' \
+    "$NAME" "$LEVEL" "$CAPEFEAR" "$FINE_GAUGES" "$((end-start))" "${OMP_NUM_THREADS:-unset}" \
     "$FFLAGS" "$LFLAGS" "$(hostname -s)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee timing.json
 
 python "$HERE/validation_record.py" "$RUNDIR"

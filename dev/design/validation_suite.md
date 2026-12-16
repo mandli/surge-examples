@@ -591,13 +591,29 @@ Two mechanisms added to `setrun_validation.py` for this:
   it with about 7 cells, and those boxes cover roughly 290 km², which at level
   7 would dominate the run.
 
-**Running: `harbours_L7`** — `LEVEL=7 CAPEFEAR=1
-FINE_GAUGES=4,5,6,14,15,16`. It asks two questions at once: does level 7
-produce a real signal at the harbour gauges, where level 6 gave 0.03 and
-0.08 m against 0.49 and 0.59 m observed; and would level 7 at the *station*
-positions have made the three moves unnecessary. If the shadows match their
-moved counterparts, the moves cost nothing and the limitation is elsewhere; if
-the shadows stay dry or flat, the moves were doing real work.
+**`harbours_L7`** — `LEVEL=7 CAPEFEAR=1 FINE_GAUGES=4,5,6,14,15,16`. It asks
+two questions at once: does level 7 produce a real signal at the harbour
+gauges, where level 6 gave 0.03 and 0.08 m against 0.49 and 0.59 m observed;
+and would level 7 at the *station* positions have made the three moves
+unnecessary. If the shadows match their moved counterparts, the moves cost
+nothing and the limitation is elsewhere; if the shadows stay dry or flat, the
+moves were doing real work.
+
+A first attempt was started and abandoned: `FINE_GAUGES` capped the gauge
+boxes and the Cape Fear boxes but not the **flagregions**, and `setrun.py`
+declares `Islands_NC` with maxlevel 7, so `amr_levels_max = 7` let the whole
+Outer Banks ruled rectangle refine to level 7 wherever the wave criterion
+flagged. Measured at that rate the run needed 7.5 h rather than the intended
+~2 h, and it was not the targeted test it was documented as. Capping every
+flagregion at the shared box level is now part of `setrun_validation.py`. §8
+had already listed this flagregion as an untested cost; raising
+`amr_levels_max` is what made it bite.
+
+The same oversight in the record: `FINE_GAUGES` was not written to
+`timing.json`, so two runs differing only in which gauges were refined would
+have produced identical records. It is recorded now. A backfilled record from
+before the field existed has `fine_gauges: null`, which is distinguishable
+from `""` (ran with none).
 
 
 

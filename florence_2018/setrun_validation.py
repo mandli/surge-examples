@@ -20,8 +20,9 @@ the whole study (``validation_suite.md`` §8.4):
                moves (§8.4).
   FINE_GAUGES  Comma-separated gauge numbers to force to LEVEL rather than to
                the shared box level (default: none).  Everything else is held
-               at level 6 or coarser, so a LEVEL=7 run costs what the listed
-               gauges cost and not what the whole coast would.
+               at level 6 or coarser - the other gauge boxes, the Cape Fear
+               boxes and the flagregions alike - so a LEVEL=7 run costs what
+               the listed gauges cost and not what the whole coast would.
 """
 
 import os
@@ -128,6 +129,20 @@ def setrun(claw_pkg='geoclaw'):
     # resolved it buys interpolation rather than data.  FINE_GAUGES lists the
     # gauges that are *not* resolved at level 6 and so are worth the cost.
     box_level = min(level, 6)
+
+    # Cap the flagregions at the shared level too.  setrun.py declares
+    # Islands_NC with minlevel 5 and maxlevel 7, so with amr_levels_max = 7
+    # the whole Outer Banks ruled rectangle may refine to level 7 wherever the
+    # wave criterion flags: far more than the gauge boxes, and refining into
+    # topography no finer than 1".  A LEVEL=7 run of harbours_L7 without this
+    # was measured at 7.5 h against an estimated 2 h with it (§8.6).  The
+    # coast flagregions are already maxlevel 5 and are unaffected.
+    # Never below the flagregion's own minlevel: the convergence sweep runs
+    # LEVEL as low as 3, and Islands_NC asks for minlevel 5.
+    for flagregion in rundata.flagregiondata.flagregions:
+        flagregion.maxlevel = max(min(flagregion.maxlevel, box_level),
+                                  flagregion.minlevel)
+
     fine = {int(n) for n in os.environ.get("FINE_GAUGES", "").replace(",", " ").split()}
     unknown = fine - {g[0] for g in rundata.gaugedata.gauges}
     if unknown:

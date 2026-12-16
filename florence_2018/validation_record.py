@@ -15,7 +15,8 @@ What it holds:
 
 - what was run: surge-examples commit and whether the tree was clean, the
   commits of the Clawpack repositories the build and setrun read, the run's
-  switches (LEVEL, CAPEFEAR), host, threads, FFLAGS and LFLAGS;
+  switches (LEVEL, CAPEFEAR, FINE_GAUGES), host, threads, FFLAGS and
+  LFLAGS;
 - what it cost: wall time;
 - where the full output is, on the machine that ran it;
 - per gauge: peak eta and its time, and the fraction of the record (and the
@@ -117,6 +118,9 @@ def build_record(run_dir, backfill=False, commit=None):
               "name": timing["name"],
               "level": timing["level"],
               "capefear": timing["capefear"],
+              # Which gauges were forced to `level`; "" means none, and a
+              # backfilled record from before this field existed has null.
+              "fine_gauges": timing.get("fine_gauges"),
               "host": timing["host"],
               "threads": timing["threads"],
               "fflags": timing.get("fflags"),
