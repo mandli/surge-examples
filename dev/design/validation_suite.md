@@ -8,8 +8,10 @@ to the station positions, except Hatteras and Oregon Inlet Marina, which are
 moved to the nearest open water (§8.1). `get_topo.py` and `make topo` build
 the CRM topography and reproduce the bed elevations §8.1 recorded (§8.2). The
 lost Cape Fear setup was recovered and merged into tracked files, and the two
-topographies agree (§8.4). Before Stage 1 closes: the Cape Fear run and its
-control, and a convergence sweep on CRM. Open: error measures (§5.2), and where the broader
+topographies agree (§8.4). The Cape Fear run and its control are done and
+confirm the river-choking hypothesis (§8.5). Before Stage 1 closes: a
+convergence sweep with the river boxes on, and a decision on Beaufort, which
+is dry for part of the run-up even at level 6 (§8.5). Open: error measures (§5.2), and where the broader
 historical-record tools live (§5.3).*
 
 ## 1. Problem
@@ -210,7 +212,7 @@ wind/pressure field interpolation work is under way.
 | Stage | Work | Where | Depends on | State |
 |---|---|---|---|---|
 | 0 | Feature table, example index, this plan | here | — | **done** 2026-12-14 |
-| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and running (§8.4); CRM convergence sweep pending |
+| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and run (§8.4, §8.5); CRM convergence sweep with river boxes pending |
 | 2 | Dry-gauge check; CO-OPS retry with back-off (§5.1) | GeoClaw, two small PRs | — | not started |
 | 3 | Error measures: candidate set with citations, decisions in §5.2, implementation and synthetic-series tests, applied to Florence, stored results (§5.4) | design here; code location decided by then | 1 | not started |
 | 4 | Ike convergence study, shared with the historical-record study; reconcile GeoClaw `ike` and `ike_2008` | here + GeoClaw | 1, 2 | not started |
@@ -486,3 +488,53 @@ unconverged from 5 to 6, so a sweep is needed, not a single level), and the
 datum step of up to about 0.2 m where the CRM window meets the 1′ base grid —
 over 100 km from every gauge, but worth revisiting if the validation domain is
 ever shrunk to the CRM window.
+
+### 8.5 Cape Fear result and its control (2026-12-16)
+
+`run_validation.sh capefear_L6 6 1` and `run_validation.sh base_L6 6 0`, on
+Pike, 8 threads, `-O3 -fopenmp`: 9397 s and 8294 s, so the river boxes cost
+13% more wall time. Peak η (m, NAVD88):
+
+| Gauge | §8.1 CRM L6 | base_L6 | capefear_L6 | Observed |
+|---|---|---|---|---|
+| 1 Springmaid | 0.27 | 0.27 | 0.28 | 0.59 |
+| 2 Wilmington | 0.33 | 0.33 | **0.95** | 1.51 |
+| 3 Wrightsville | 0.98 | 0.98 | 0.97 | 1.21 |
+| 4 Beaufort | 1.01 | 1.01 | 1.01 | 1.68 |
+| 5 Hatteras (moved) | dry | 0.03 | 0.03 | 0.49 |
+| 6 Oregon Inlet (moved) | dry | 0.08 | 0.08 | 0.59 |
+| 7 Pamlico | 2.04 | 2.03 | 2.04 | 2.30 |
+| 8 Trent | 2.43 | 2.42 | 2.43 | 3.17 |
+
+- **The river-choking hypothesis (§8.1) holds.** Wilmington's peak triples,
+  and its time above 0.5 m goes from 0 h to 26.5 h: the surge now reaches the
+  city at all, rather than arriving as a small rise. Peak timing is +14.7 h
+  against +16.6 h observed.
+- **The control did its job.** Every other gauge moves by ≤ 0.01 m between the
+  two runs, so the change is the river refinement and not the gauge moves,
+  which happened at the same time. A single run would not have separated them.
+  This is why §8.4 makes the control part of the method.
+- **`base_L6` reproduces §8.1's CRM L6 column exactly**, which is the first
+  end-to-end check that the merged tracked configuration reproduces the lost
+  study, topography and run settings together.
+- **Beaufort (4) is dry for 24% of its record at level 6 with its box
+  active**, from −24.0 to −9.3 h, during the run-up to landfall. The other
+  gauges are dry only before −24 h, when the forced box has not started, which
+  does not affect the surge window. Beaufort's cell-average bed is −1.17 m
+  where the 1″ point value at the station is −1.86 m, so the cell straddles
+  shallower ground and drains. Under §2.1 item 3 it is not yet a usable
+  validation gauge: it needs relocation to open water, as Hatteras and Oregon
+  Inlet got, or resolution finer than level 6.
+- **Moving the harbour gauges fixed dryness but not the signal.** Hatteras and
+  Oregon Inlet are wet throughout at their moved positions, but peak at 0.03
+  and 0.08 m against 0.49 and 0.59 m observed. Open water was necessary and
+  not sufficient; §8.1's estimate that they need level 7 stands.
+- **The model is low at every gauge, by 0.26–0.74 m**, Wilmington included
+  after the fix. That is the §8.1 finding again, now on a converging river:
+  the remaining candidates are tides, wave setup and the parametric wind and
+  pressure fields, none of them resolution.
+
+**Not established: convergence.** This is one level with the river boxes on.
+Without them, §8.1 went 0.79 m at level 5 to 0.33 m at level 6 — non-monotonic,
+which is what under-resolution looks like. The sweep has to be repeated with
+`CAPEFEAR=1` before 0.95 m means anything, and Wilmington may need level 7.
