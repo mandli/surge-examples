@@ -1,6 +1,6 @@
 # Validation tier for the surge examples — design
 
-*Status: **in progress** (2026-12-15). Stage 0 done. Stage 1 underway:
+*Status: **in progress** (2026-12-16). Stage 0 done. Stage 1 underway:
 Florence `setrun_validation.py` and `make validation` added; convergence study
 on the 1′ topography (§8); datum, topography and gauge-position study with the
 2023 Coastal Relief Model (§8.1). `sea_level` set to 0 (NAVD88). Gauges moved
@@ -11,7 +11,8 @@ lost Cape Fear setup was recovered and merged into tracked files, and the two
 topographies agree (§8.4). The Cape Fear run and its control are done and
 confirm the river-choking hypothesis (§8.5). Before Stage 1 closes: a
 convergence sweep with the river boxes on, and a decision on Beaufort, which
-is dry for part of the run-up even at level 6 (§8.5). Open: error measures (§5.2), and where the broader
+is dry for part of the run-up even at level 6 (§8.5). Runs now write a
+tracked record (§5.4); the two §8.5 runs still need theirs backfilled on Pike. Open: error measures (§5.2), and where the broader
 historical-record tools live (§5.3).*
 
 ## 1. Problem
@@ -197,6 +198,35 @@ Specific to this repository. Each Validation example stores its error measures
 in a small CSV next to the README, plus the Clawpack version or commit it was
 last verified against.
 
+**Run records (decided 2026-12-16).** Every validation run writes a small
+tracked record, and results reach other machines through git, not by copying
+files. The §8.1 setup was lost because it lived in git-ignored `.plans/` and
+had to be copied to Pike by hand (§8.4); this closes that path. Three tiers:
+
+1. **Configuration is tracked**: setrun, run script, and a script that builds
+   derived inputs (`get_topo.py`). Input data under `$DATA_PATH` is not
+   modified; derived files are added beside it and are reproducible from the
+   tracked script.
+2. **Each run writes a record**, `<example>/validation/runs/<date>_<host>_<name>.json`,
+   a few kB, committed from the machine that ran it. Florence:
+   `run_validation.sh` → `validation_record.py`. It holds the surge-examples
+   commit, the geoclaw/amrclaw/riemann/clawutil/pyclaw commits with dirty
+   flags and diff hashes (taken before the build), switches, host, threads,
+   build flags, wall time, the output path on that machine, and per gauge the
+   peak η, its time, and the dry fraction and span. No error measures yet
+   (§5.2). The run refuses to start if surge-examples has uncommitted changes
+   to tracked files, unless `ALLOW_DIRTY=1`, which is recorded with the diffs
+   saved beside the output. Records are never overwritten. Numbers quoted in
+   this document should cite a record.
+3. **Output stays where it ran** (`$OUTPUT_PATH`, scratch on a cluster), and
+   is copied to `$SHARED_RUNS_PATH` only when it is needed elsewhere.
+
+Machine setup is not in the repository. `run_validation.sh` lists the
+variables it expects (`CLAW`, `DATA_PATH`, optional `OUTPUT_PATH`,
+`OMP_NUM_THREADS`, `FFLAGS`, `LFLAGS`) and each machine sets them its own way.
+Work in progress that has to cross machines goes on a pushed branch, not in
+`.plans/`, which is local to one machine.
+
 ## 6. Repository housekeeping found while surveying
 
 - `.github/workflows/linting.yml` triggers on `master`, but the default
@@ -212,7 +242,7 @@ wind/pressure field interpolation work is under way.
 | Stage | Work | Where | Depends on | State |
 |---|---|---|---|---|
 | 0 | Feature table, example index, this plan | here | — | **done** 2026-12-14 |
-| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and run (§8.4, §8.5); CRM convergence sweep with river boxes pending |
+| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and run (§8.4, §8.5); run records (§5.4); CRM convergence sweep with river boxes pending |
 | 2 | Dry-gauge check; CO-OPS retry with back-off (§5.1) | GeoClaw, two small PRs | — | not started |
 | 3 | Error measures: candidate set with citations, decisions in §5.2, implementation and synthetic-series tests, applied to Florence, stored results (§5.4) | design here; code location decided by then | 1 | not started |
 | 4 | Ike convergence study, shared with the historical-record study; reconcile GeoClaw `ike` and `ike_2008` | here + GeoClaw | 1, 2 | not started |
@@ -355,7 +385,7 @@ Findings:
   (−75.7049, 35.2099), bed −1.7 m. Oregon Inlet Marina moves 830 m east, to
   (−75.5393, 35.7976), bed −1.8 m. It goes to open water rather than level 7
   because its signal is small (0.6 m observed). Both moves are recorded in
-  `setrun.py`. They are manual and documented, not automatic snapping (§5.1). That replacement would be a manual, recorded choice, not automatic snapping (§5.1).
+  `setrun.py`. They are manual and documented, not automatic snapping (§5.1).
 - **The NOAA gauges are low by 0.2–0.7 m where resolved (1, 3, 4).** The
   pre-storm residual offset (≤ 0.07 m at these three) and the datum (≤ 0.1 m)
   explain little of it. Remaining candidates: tides (no tide forcing), waves
@@ -533,6 +563,11 @@ Pike, 8 threads, `-O3 -fopenmp`: 9397 s and 8294 s, so the river boxes cost
   after the fix. That is the §8.1 finding again, now on a converging river:
   the remaining candidates are tides, wave setup and the parametric wind and
   pressure fields, none of them resolution.
+
+Records: not yet; these two runs predate §5.4's run records. Backfill on
+Pike with `validation_record.py --backfill --commit 2bce053
+florence_2018/_validation/capefear_L6` (and `base_L6`), if `2bce053` is the commit they ran
+from.
 
 **Not established: convergence.** This is one level with the river boxes on.
 Without them, §8.1 went 0.79 m at level 5 to 0.33 m at level 6 — non-monotonic,
