@@ -121,6 +121,8 @@ def build_record(run_dir, backfill=False, commit=None):
               # Which gauges were forced to `level`; "" means none, and a
               # backfilled record from before this field existed has null.
               "fine_gauges": timing.get("fine_gauges"),
+              # Parametric wind model; "" or null means setrun.py's default.
+              "storm_model": timing.get("storm_model"),
               "host": timing["host"],
               "threads": timing["threads"],
               "fflags": timing.get("fflags"),

@@ -685,3 +685,67 @@ whether the gauge cell itself is under-resolved); Beaufort at its moved
 position at level 6, which no run has yet; and whether the harbour gauges
 belong in the validation set at all, now that no affordable resolution
 reproduces them (§8.8, to be decided).
+
+### 8.8 Why the harbour gauges fail: far-field wind, not resolution (2026-12-17)
+
+§8.7 established that level 7 does not help Hatteras or Oregon Inlet. This is
+what the output fields say is actually happening, from `harbours_L7`.
+
+**Pamlico Sound responds strongly, and in the right direction.** At −6 h, with
+a 20.9 m/s easterly over the sound (u = −18.7 m/s), model η is **+0.75 m at
+the south-west end**, −0.21 m mid-sound and **−0.17 m at the north-east end**:
+a tilt of about 0.9 m across the basin. Water piles against the south-west
+end, which is why gauges 7 and 8 are large and roughly right (2.04 against
+2.30, 2.43 against 3.17). Hatteras and Oregon Inlet are at the **setdown**
+end. Nothing is blocking water from reaching them; the model is pushing it
+away, correctly.
+
+**The observations show the same structure.** Residuals at the two NOAA
+stations draw down during peak wind and peak about 34 h later, on the rebound:
+
+| | model min | model max | observed min | observed max |
+|---|---|---|---|---|
+| Hatteras (8654467) | −0.34 @ −1.8 h | +0.03 @ **+35.2 h** | −0.60 @ −5.5 h | +0.51 @ **+34.4 h** |
+| Oregon Inlet (8652587) | −0.03 @ +15.5 h | +0.10 @ −5.5 h | −0.28 @ −12.3 h | +0.61 @ +33.5 h |
+| Beaufort (8656483) | — | +0.98 @ −1.1 h | — | +1.68 @ −3.9 h |
+
+**The model knows when the rebound happens and not how big it is.** At
+Hatteras it puts the maximum within an hour of the observed one and at 6% of
+its amplitude. Timing right with amplitude wrong is a forcing problem, not a
+hydrodynamics or resolution problem.
+
+**The proposed cause.** At +28.8 h the parametric storm is at (−79.5°, 33.6°)
+with vmax 28.3 m/s and rmax 99 km, which puts Hatteras 390 km away, about four
+radii out, where a single-vortex Holland 1980 profile has decayed to the
+~5 m/s the model carries over the sound. Wind setup scales as U², so a
+far-field wind low by a factor of 2–3 gives a water level low by 4–9. That is
+the size of the gap. The capture rates fit: signals near the storm and near
+landfall come in at **57–60%** (Hatteras setdown −0.34 against −0.60, Beaufort
+peak 0.98 against 1.68), the far-field rebound at **6%**.
+
+This is a consistent account, not a proof, and one thing it does not explain:
+Oregon Inlet's model extremes are at the *wrong times* (max at −5.5 h, min at
++15.5 h), not merely too small, so something further is going on there,
+plausibly exchange through the inlet itself.
+
+**Decided: keep both gauges, recorded but not scored**, with this diagnosis
+written down, until the wind field is capable of them. Their value is exactly
+that they are sensitive to the far-field wind rather than to GeoClaw's
+hydrodynamics, which makes them the natural acceptance test for Stage 6
+(gridded wind and pressure). Scoring them now would report a wind-model
+limitation as a GeoClaw error. §2.1 item 7 covers this: the limitation is
+stated rather than hidden in a number.
+
+**Cheap discriminator, queued.** GeoClaw implements nine parametric models
+(`forcing_subtype_registry` in `clawpack.geoclaw.data`), several with broader
+outer wind fields than Holland 1980; CLE (Chavas–Lin–Emanuel) is built for the
+outer field. `setrun_validation.py` now takes `STORM_MODEL`, and a level-6 run
+with `STORM_MODEL=cle` tests this directly at the cost of one ordinary run. If
+the rebound amplitude at Hatteras rises substantially while the near-field
+gauges stay put, the far-field explanation is confirmed without waiting for
+Stage 6. If it does not, the explanation is wrong and the next suspect is
+inlet exchange.
+
+Note that `STORM_MODEL` changes the forcing over the whole domain, so a run
+using it is a different experiment and not comparable to the Holland 1980
+series gauge by gauge, except in the direction and relative size of changes.

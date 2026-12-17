@@ -18,6 +18,12 @@ the whole study (``validation_suite.md`` §8.4):
                for the control: same gauges, same level, no river boxes, so
                the river refinement's effect is not confounded with the gauge
                moves (§8.4).
+  STORM_MODEL  Parametric wind model, overriding setrun.py's holland80, e.g.
+               "cle" or "willoughby" (clawpack.geoclaw.data's
+               forcing_subtype_registry lists the nine).  For testing whether
+               the far-field wind is what the harbour gauges are missing
+               (§8.8); it changes the forcing everywhere, so it is a different
+               experiment, not a refinement of the same one.
   FINE_GAUGES  Comma-separated gauge numbers to force to LEVEL rather than to
                the shared box level (default: none).  Everything else is held
                at level 6 or coarser - the other gauge boxes, the Cape Fear
@@ -62,6 +68,17 @@ def setrun(claw_pkg='geoclaw'):
 
     level = int(os.environ.get("LEVEL", 6))
     cape_fear = os.environ.get("CAPEFEAR", "1") == "1"
+
+    # Parametric wind model.  Left as setrun.py sets it unless asked, so the
+    # default configuration is unchanged.
+    storm_model = os.environ.get("STORM_MODEL", "").strip().lower()
+    if storm_model:
+        from clawpack.geoclaw.data import forcing_subtype_registry
+        if storm_model not in forcing_subtype_registry:
+            raise ValueError("STORM_MODEL=%r is not one of %s"
+                             % (storm_model,
+                                sorted(forcing_subtype_registry)))
+        rundata.surge_data.storm_subtype = storm_model
 
     # Resolution.  At the quick setting (2 levels, finest cell 7.5') the USGS
     # gauges in the Pamlico (7) and Trent (8) rivers sit in cells that are

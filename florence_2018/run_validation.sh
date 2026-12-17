@@ -19,6 +19,9 @@
 #                    _validation/NAME here (git-ignored).  Use fast, local
 #                    storage (scratch on a cluster): output is large and is
 #                    not what gets shared.
+#   STORM_MODEL      Parametric wind model, e.g. "cle", overriding
+#                    setrun.py's holland80 (see setrun_validation.py).
+#                    Recorded.
 #   FINE_GAUGES      Gauges to force to LEVEL rather than the shared box
 #                    level, e.g. "4,5,6,14,15,16" (see setrun_validation.py).
 #                    Recorded: without it two runs differing only in which
@@ -67,6 +70,7 @@ NAME=${1:-capefear_L6}
 export LEVEL=${2:-6}
 export CAPEFEAR=${3:-1}
 export FINE_GAUGES=${FINE_GAUGES:-}
+export STORM_MODEL=${STORM_MODEL:-}
 
 # OMP_FLAG in clawutil's Makefile.common is set but never used: OpenMP only
 # happens if -fopenmp is in FFLAGS.  With FFLAGS empty, "make .exe" links
@@ -120,8 +124,8 @@ python "$CLAW/clawutil/src/python/clawutil/runclaw.py" xgeoclaw _output True \
     > run.log 2>&1
 end=$(date +%s)
 
-printf '{"name": "%s", "level": %s, "capefear": %s, "fine_gauges": "%s", "wall_s": %s, "threads": "%s", "fflags": "%s", "lflags": "%s", "host": "%s", "finished": "%s"}\n' \
-    "$NAME" "$LEVEL" "$CAPEFEAR" "$FINE_GAUGES" "$((end-start))" "${OMP_NUM_THREADS:-unset}" \
+printf '{"name": "%s", "level": %s, "capefear": %s, "fine_gauges": "%s", "storm_model": "%s", "wall_s": %s, "threads": "%s", "fflags": "%s", "lflags": "%s", "host": "%s", "finished": "%s"}\n' \
+    "$NAME" "$LEVEL" "$CAPEFEAR" "$FINE_GAUGES" "$STORM_MODEL" "$((end-start))" "${OMP_NUM_THREADS:-unset}" \
     "$FFLAGS" "$LFLAGS" "$(hostname -s)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee timing.json
 
 python "$HERE/validation_record.py" "$RUNDIR"
