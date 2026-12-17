@@ -1,6 +1,6 @@
 # Validation tier for the surge examples — design
 
-*Status: **in progress** (2026-12-16). Stage 0 done. Stage 1 underway:
+*Status: **in progress** (2026-12-17). Stage 0 done. Stage 1 underway:
 Florence `setrun_validation.py` and `make validation` added; convergence study
 on the 1′ topography (§8); datum, topography and gauge-position study with the
 2023 Coastal Relief Model (§8.1). `sea_level` set to 0 (NAVD88). Gauges moved
@@ -9,9 +9,12 @@ moved to the nearest open water (§8.1). `get_topo.py` and `make topo` build
 the CRM topography and reproduce the bed elevations §8.1 recorded (§8.2). The
 lost Cape Fear setup was recovered and merged into tracked files, and the two
 topographies agree (§8.4). The Cape Fear run and its control are done and
-confirm the river-choking hypothesis (§8.5). Before Stage 1 closes: a
-convergence sweep with the river boxes on, and a decision on Beaufort, which
-is dry for part of the run-up even at level 6 (§8.5). Runs now write a
+confirm the river-choking hypothesis (§8.5). Beaufort moved 77 m (§8.5).
+Levels 5, 6 and 7 run (§8.7): level 7 does not resolve the harbour gauges,
+refuting §8.1, and the harbour moves are necessary while Beaufort's is a
+level-6 workaround. Before Stage 1 closes: a genuine level-7 point for
+Wilmington, Beaufort at its moved position at level 6, and whether the harbour
+gauges stay in the validation set (§8.7). Runs now write a
 tracked record (§5.4); the two §8.5 runs still need theirs backfilled on Pike. Open: error measures (§5.2), and where the broader
 historical-record tools live (§5.3).*
 
@@ -242,7 +245,7 @@ wind/pressure field interpolation work is under way.
 | Stage | Work | Where | Depends on | State |
 |---|---|---|---|---|
 | 0 | Feature table, example index, this plan | here | — | **done** 2026-12-14 |
-| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and run (§8.4, §8.5); run records (§5.4); CRM convergence sweep with river boxes pending |
+| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and run (§8.4, §8.5); run records (§5.4); levels 5-7 run (§8.7); Wilmington level-7 point and the harbour-gauge decision pending |
 | 2 | Dry-gauge check; CO-OPS retry with back-off (§5.1) | GeoClaw, two small PRs | — | not started |
 | 3 | Error measures: candidate set with citations, decisions in §5.2, implementation and synthetic-series tests, applied to Florence, stored results (§5.4) | design here; code location decided by then | 1 | not started |
 | 4 | Ike convergence study, shared with the historical-record study; reconcile GeoClaw `ike` and `ike_2008` | here + GeoClaw | 1, 2 | not started |
@@ -621,3 +624,64 @@ from `""` (ran with none).
 Without them, §8.1 went 0.79 m at level 5 to 0.33 m at level 6 — non-monotonic,
 which is what under-resolution looks like. The sweep has to be repeated with
 `CAPEFEAR=1` before 0.95 m means anything, and Wilmington may need level 7.
+
+### 8.7 Level 5 and level 7 results (2026-12-17)
+
+`capefear_L5` (`LEVEL=5 CAPEFEAR=1`, 676 s) and `harbours_L7` (`LEVEL=7
+CAPEFEAR=1 FINE_GAUGES=4,5,6,14,15,16`, 35607 s = 9.9 h), both on Pike,
+8 threads, from commit 8e5949b. Records in `florence_2018/validation/runs/`.
+Peak η (m, NAVD88):
+
+| Gauge | L5 | L6 | L7 | Observed |
+|---|---|---|---|---|
+| 1 Springmaid | 0.23 | 0.28 | 0.27 | 0.59 |
+| 2 Wilmington | 0.79 | 0.95 | 0.95\* | 1.51 |
+| 3 Wrightsville | 0.83 | 0.97 | 0.98 | 1.21 |
+| 4 Beaufort, moved | 0.68 | — | **0.98** | 1.68 |
+| 14 Beaufort, station | 0.69 | 1.01, dry 23% | **0.98** | 1.68 |
+| 5 Hatteras, moved | 0.04 | 0.03 | 0.03 | 0.49 |
+| 15 Hatteras, station | 0.04 | — | dry 99% | 0.49 |
+| 6 Oregon Inlet, moved | 0.07 | 0.08 | 0.10 | 0.59 |
+| 16 Oregon Inlet, station | dry | — | dry 99% | 0.59 |
+| 7 Pamlico | 2.01 | 2.04 | 2.04 | 2.30 |
+| 8 Trent | 2.36 | 2.43 | 2.43 | 3.17 |
+
+\* Not an independent point; see the last item.
+
+- **Level 7 does not resolve the harbour gauges. §8.1's estimate that it
+  would is refuted.** At 0.23″ cells (about 7 m, four times finer than the 1″
+  topography) Hatteras and Oregon Inlet still peak at 0.03 and 0.10 m against
+  0.49 and 0.59 m observed. §8.1 declined level 7 on cost while assuming it
+  would work; it does not, and 9.9 h has bought the right to stop assuming it.
+  Whatever these two gauges are missing, it is not grid resolution.
+- **The harbour moves were necessary, not a convenience.** Both station
+  positions are dry for the whole −24 to +36 h window even at level 7; their
+  0.02 m figures are pre-window artifacts at coarse level.
+- **Beaufort is the opposite case: resolution, not position.** At level 7 the
+  station and the moved point agree exactly, 0.98 m at −1.1 h, neither dry.
+  The 77 m move (§8.5) is a level-6 workaround for a cell-averaging problem
+  that level 7 does not have. It stays justified at the resolution the study
+  can afford, and costs nothing: 0.98 against 1.01.
+- **Wilmington is still unconverged, and the level-7 column does not help.**
+  `FINE_GAUGES` did not list gauge 2, so its box and the Cape Fear boxes were
+  both held at level 6 and `harbours_L7` reproduced `capefear_L6` there by
+  construction. The two real points remain 0.79 m at level 5 and 0.95 m at
+  level 6, a 0.16 m gap. Choosing `FINE_GAUGES` for the harbour question threw
+  away the convergence question in the same run; they needed separating.
+- **The model is low at every gauge at every level**, by 0.26–0.74 m. Three
+  resolutions now agree that resolution is not the explanation, which points
+  at the §8.1 candidates: no tides, no wave setup, parametric wind and
+  pressure.
+- **Run-time estimates from an early-phase rate are worthless here.** 9.9 h
+  against 4.1 h projected, because the rate falls sharply once the surge
+  arrives and more cells flag wet. The earlier 7.5 h figure for the uncapped
+  attempt (§8.6) came from the same kind of sample and should not be trusted
+  either, so how much the flagregion cap actually saved is unmeasured. Cost
+  figures in this document are wall times of finished runs, not projections.
+
+Open after this: a genuine level-7 point for Wilmington (`FINE_GAUGES=2`,
+which forces only its gauge box and leaves the river at level 6, so it tests
+whether the gauge cell itself is under-resolved); Beaufort at its moved
+position at level 6, which no run has yet; and whether the harbour gauges
+belong in the validation set at all, now that no affordable resolution
+reproduces them (§8.8, to be decided).
