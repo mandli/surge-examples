@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "example": "florence_2018",
+  "name": "capefear_L5",
+  "level": 5,
+  "capefear": 1,
+  "fine_gauges": "",
+  "host": "pike",
+  "threads": "8",
+  "fflags": "-O3 -fopenmp",
+  "lflags": "-O3 -fopenmp",
+  "wall_s": 676,
+  "finished": "2026-12-17T04:06:22Z",
+  "output_path": "/Users/mandli/scratch/output/surge-examples/florence_2018/capefear_L5/_output",
+  "surge_examples": {
+    "path": "/Users/mandli/src/clawpack/apps/surge-examples",
+    "commit": "8e5949b256a9aac1fc60ac326e3384f4e422d75c",
+    "dirty": false,
+    "diff_sha256": null
+  },
+  "clawpack": {
+    "geoclaw": {
+      "path": "/Users/mandli/src/clawpack/geoclaw",
+      "commit": "a419e353b36353a125d7d59dda8bde6ca5928f9c",
+      "dirty": false,
+      "diff_sha256": null
+    },
+    "amrclaw": {
+      "path": "/Users/mandli/src/clawpack/amrclaw",
+      "commit": "bef0eab4117076601ac9fdd8cdadb78f2526828d",
+      "dirty": false,
+      "diff_sha256": null
+    },
+    "riemann": {
+      "path": "/Users/mandli/src/clawpack/riemann",
+      "commit": "cfe3e061b363dbdd82e24b6a6cd975edb215311b",
+      "dirty": false,
+      "diff_sha256": null
+    },
+    "clawutil": {
+      "path": "/Users/mandli/src/clawpack/clawutil",
+      "commit": "b08a01dd8f2aa0c7cbad5aa903cf6636421308cf",
+      "dirty": false,
+      "diff_sha256": null
+    },
+    "pyclaw": {
+      "path": "/Users/mandli/src/clawpack/pyclaw",
+      "commit": "29da59553a0c8ecec6192365437c03822bb63072",
+      "dirty": false,
+      "diff_sha256": null
+    }
+  },
+  "gauges": {
+    "1": {
+      "x": -78.9183,
+      "y": 33.655,
+      "n_samples": 37641,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.0624,
+      "peak_eta_m": 0.2253,
+      "peak_t_h": 29.265,
+      "dry_t_first_h": -47.938,
+      "dry_t_last_h": -23.99
+    },
+    "2": {
+      "x": -77.9533,
+      "y": 34.2267,
+      "n_samples": 44682,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.2198,
+      "peak_eta_m": 0.7859,
+      "peak_t_h": 25.742,
+      "dry_t_first_h": -9.466,
+      "dry_t_last_h": 8.701
+    },
+    "3": {
+      "x": -77.7867,
+      "y": 34.2133,
+      "n_samples": 44682,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.0,
+      "peak_eta_m": 0.8337,
+      "peak_t_h": 5.987
+    },
+    "4": {
+      "x": -76.6699,
+      "y": 34.7174,
+      "n_samples": 40000,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.0,
+      "peak_eta_m": 0.6775,
+      "peak_t_h": 0.067
+    },
+    "5": {
+      "x": -75.7049,
+      "y": 35.2099,
+      "n_samples": 40000,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.0,
+      "peak_eta_m": 0.0368,
+      "peak_t_h": 35.093
+    },
+    "6": {
+      "x": -75.5393,
+      "y": 35.7976,
+      "n_samples": 40000,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.0,
+      "peak_eta_m": 0.0741,
+      "peak_t_h": 33.25
+    },
+    "7": {
+      "x": -77.0619,
+      "y": 35.5433,
+      "n_samples": 44682,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.598,
+      "peak_eta_m": 2.0118,
+      "peak_t_h": 4.744,
+      "dry_t_first_h": -48.0,
+      "dry_t_last_h": -6.883
+    },
+    "8": {
+      "x": -77.0367,
+      "y": 35.1026,
+      "n_samples": 44682,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.21,
+      "peak_eta_m": 2.3642,
+      "peak_t_h": 0.371,
+      "dry_t_first_h": -48.0,
+      "dry_t_last_h": -24.003
+    },
+    "14": {
+      "x": -76.6707,
+      "y": 34.7173,
+      "n_samples": 40000,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.0,
+      "peak_eta_m": 0.6917,
+      "peak_t_h": 0.044
+    },
+    "15": {
+      "x": -75.7042,
+      "y": 35.2086,
+      "n_samples": 40000,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.0,
+      "peak_eta_m": 0.0368,
+      "peak_t_h": 35.093
+    },
+    "16": {
+      "x": -75.5482,
+      "y": 35.7957,
+      "n_samples": 40000,
+      "t_start_h": -48.0,
+      "t_end_h": 35.997,
+      "dry_fraction": 0.8823,
+      "peak_eta_m": 0.0188,
+      "peak_t_h": -23.982,
+      "dry_t_first_h": -23.979,
+      "dry_t_last_h": 35.997
+    }
+  }
+}
