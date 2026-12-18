@@ -749,3 +749,56 @@ inlet exchange.
 Note that `STORM_MODEL` changes the forcing over the whole domain, so a run
 using it is a different experiment and not comparable to the Holland 1980
 series gauge by gauge, except in the direction and relative size of changes.
+
+### 8.9 The CLE test, and why it did not happen (2026-12-18)
+
+§8.8 queued a `STORM_MODEL=cle` run to test whether the far-field wind is what
+the harbour gauges are missing. It failed, and the parametric route to that
+test is closed.
+
+**What happened.** `cle_L6` reached eta = −327 m in its first simulated hour
+while `capefear_L6`, the same configuration under Holland 1980, stayed within
+[−0.04, 0.73] m. There was no error: the run simply looked slow, which is a
+bad failure mode and the reason for the screen below.
+
+**`screen_storm_models.py`** runs the quick configuration at one AMR level
+with every region removed — seconds per model — and reports the largest wind
+on any open-boundary cell, how far the forcing reaches, and max \|eta\| as a
+blow-up check. The wind comes from the aux array GeoClaw itself computed, so
+it measures the model as implemented rather than a reimplementation here.
+
+| model | boundary wind | forcing radius | max \|eta\| | |
+|---|---|---|---|---|
+| holland80 | 2.1 m/s | 622 km | 1.2 m | usable (reference) |
+| holland2010 | 2.8 m/s | 668 km | 1.9 m | usable |
+| willoughby | 2.7 m/s | 574 km | 1.4 m | usable |
+| cle | 12.8 m/s | ≥ 1296 km | 1146 m | **blew up** |
+
+**The first diagnosis was wrong, and is recorded here because it was acted
+on.** CLE forces the boundary where Holland 1980 does not, so the failure was
+read as the domain being too small for a broad wind model, and enlarging it
+as the fix. Re-screening on the largest domain the topography supports
+(−89…−54 E, 14…46 N, against the working −85…−65, 25…40) refutes that: CLE
+still blew up there. The blow-up is at (−73.12, 31.88) in 5299 m of open
+ocean near the eye, about 1500 km from any boundary; the solution is healthy
+at −31 h (max \|eta\| 0.50 m) and at 450 m by −30 h; and the forcing is smooth
+and finite across the transition (peak wind 48.5 → 48.1 m/s, central pressure
+955–962 hPa, no non-finite aux values). CLE's field also decays smoothly to
+ambient by about 900 km with no discontinuity at its cutoff, so that
+hypothesis fails too. **It is an instability in the CLE forcing as
+implemented, not a domain-size problem**, and the boundary wind — real
+enough — was incidental to it.
+
+**The parametric route is closed either way.** At the 2 m/s contour
+`willoughby` (574 km) and `holland2010` (668 km) are no broader than
+`holland80` (622 km): they differ in the core, not the far field, so neither
+can test §8.8's hypothesis even though both are usable. CLE is the only
+genuinely broader model and it does not run. **The far-field test therefore
+waits for gridded wind and pressure (Stage 6)**, which is where §8.8 expected
+it to land; the harbour gauges stay recorded-but-not-scored until then.
+
+**Worth reporting upstream.** The CLE instability has a cheap, silent, and
+reproducible reproducer: one AMR level, no regions, a few minutes, with clean
+forcing fields and a solution that diverges in deep water. GeoClaw's
+`forcing_subtype_registry` offers CLE as a supported option with nothing to
+suggest it is less exercised than Holland 1980.
