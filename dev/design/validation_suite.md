@@ -12,9 +12,11 @@ topographies agree (§8.4). The Cape Fear run and its control are done and
 confirm the river-choking hypothesis (§8.5). Beaufort moved 77 m (§8.5).
 Levels 5, 6 and 7 run (§8.7): level 7 does not resolve the harbour gauges,
 refuting §8.1, and the harbour moves are necessary while Beaufort's is a
-level-6 workaround. Before Stage 1 closes: a genuine level-7 point for
-Wilmington, Beaufort at its moved position at level 6, and whether the harbour
-gauges stay in the validation set (§8.7). Runs now write a
+level-6 workaround. **Stage 1 is done (2026-12-18).** Florence is converged at level 6 on CRM
+topography, its result and limitations are in `florence_2018/README.md`, and
+`README.md` marks it *Validation (pending error measures)* — every §2.1
+requirement is met except item 5, which is Stage 3. Stage 2 is next and is
+unblocked; §8.3 and §8.5 are the cases that motivate its dry-gauge check. Runs now write a
 tracked record (§5.4); the two §8.5 runs still need theirs backfilled on Pike. Open: error measures (§5.2), and where the broader
 historical-record tools live (§5.3).*
 
@@ -245,7 +247,7 @@ wind/pressure field interpolation work is under way.
 | Stage | Work | Where | Depends on | State |
 |---|---|---|---|---|
 | 0 | Feature table, example index, this plan | here | — | **done** 2026-12-14 |
-| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **in progress**: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and run (§8.4, §8.5); run records (§5.4); levels 5-7 run (§8.7); Wilmington level-7 point and the harbour-gauge decision pending |
+| 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **done** 2026-12-18: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and run (§8.4, §8.5); run records (§5.4); levels 5-7 run (§8.7); harbour gauges diagnosed and set aside (§8.8, §8.9); result written into the example README |
 | 2 | Dry-gauge check; CO-OPS retry with back-off (§5.1) | GeoClaw, two small PRs | — | not started |
 | 3 | Error measures: candidate set with citations, decisions in §5.2, implementation and synthetic-series tests, applied to Florence, stored results (§5.4) | design here; code location decided by then | 1 | not started |
 | 4 | Ike convergence study, shared with the historical-record study; reconcile GeoClaw `ike` and `ike_2008` | here + GeoClaw | 1, 2 | not started |

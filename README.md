@@ -18,8 +18,11 @@ Each example is one of three kinds:
   and run length are chosen so the example runs quickly, not so it agrees
   with the observations.
 - **Validation**: a hindcast whose resolution, observations (with datums) and
-  error measures are documented and checked against a recorded result. None
-  yet; see [`dev/design/validation_suite.md`](dev/design/validation_suite.md).
+  error measures are documented and checked against a recorded result.
+  `florence_2018` meets all of that except the error measures, which are
+  still being defined, so it is marked *pending error measures*; its result
+  and limitations are in its README. See
+  [`dev/design/validation_suite.md`](dev/design/validation_suite.md).
 
 "Observations" lists the water-level data an example fetches for comparison.
 [`FEATURES.md`](FEATURES.md) lists which GeoClaw features each example shows.
@@ -32,7 +35,7 @@ Each example is one of three kinds:
 | [`dennis_2005`](dennis_2005/) | Dennis (2005) | Gulf of Mexico | Hindcast | NOAA |  |
 | [`dorian_2019`](dorian_2019/) | Dorian (2019) | Bahamas, US Atlantic | Hindcast | NOAA |  |
 | [`elsa_2021`](elsa_2021/) | Elsa (2021) | Gulf of Mexico | Hindcast | NOAA |  |
-| [`florence_2018`](florence_2018/) | Florence (2018) | US Atlantic | Hindcast | NOAA, USGS | USGS gauges need GeoClaw after 5.15.0 (#805) |
+| [`florence_2018`](florence_2018/) | Florence (2018) | US Atlantic | Validation (pending error measures) | NOAA, USGS | Converged at level 6; 2 of 8 gauges recorded, not scored. USGS gauges need clawpack/geoclaw#805 |
 | [`frederic_1979`](frederic_1979/) | Frederic (1979) | Gulf of Mexico | Hindcast | — |  |
 | [`global`](global/) | Ensemble of synthetic storms | Global | Demonstration | — | Does not run (see README) |
 | [`gordon_2018`](gordon_2018/) | Gordon (2018) | Gulf of Mexico | Hindcast | NOAA |  |
@@ -80,8 +83,11 @@ Many of the examples have topography that can be found
 ### dorian_2019
 ### elsa_2021
 ### florence_2018
-atlantic_2min.tt3 - Covers Atlantic Seaboard
-    LL = (-92.0,13.0), UR = (-45.0,45.0)
+atlantic_1min.tt3 - Covers Atlantic Seaboard
+    LL = (-89.0,14.0), UR = (-54.0,46.0)
+
+The validation run additionally uses the 2023 NCEI Coastal Relief Model,
+prepared by `make topo` in the example.
 
 ### frederic_1979
 ### global
