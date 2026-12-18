@@ -761,7 +761,7 @@ while `capefear_L6`, the same configuration under Holland 1980, stayed within
 [−0.04, 0.73] m. There was no error: the run simply looked slow, which is a
 bad failure mode and the reason for the screen below.
 
-**`screen_storm_models.py`** runs the quick configuration at one AMR level
+**`scripts/screen_storm_models.py`** runs the quick configuration at one AMR level
 with every region removed — seconds per model — and reports the largest wind
 on any open-boundary cell, how far the forcing reaches, and max \|eta\| as a
 blow-up check. The wind comes from the aux array GeoClaw itself computed, so
@@ -797,8 +797,10 @@ genuinely broader model and it does not run. **The far-field test therefore
 waits for gridded wind and pressure (Stage 6)**, which is where §8.8 expected
 it to land; the harbour gauges stay recorded-but-not-scored until then.
 
-**Worth reporting upstream.** The CLE instability has a cheap, silent, and
-reproducible reproducer: one AMR level, no regions, a few minutes, with clean
+**Reported upstream as clawpack/geoclaw#809.** The CLE instability has a
+cheap, silent, and reproducible reproducer: one AMR level, no regions, a few minutes, with clean
 forcing fields and a solution that diverges in deep water. GeoClaw's
 `forcing_subtype_registry` offers CLE as a supported option with nothing to
-suggest it is less exercised than Holland 1980.
+suggest it is less exercised than Holland 1980. Until that is resolved, CLE
+is unusable here; revisit at Stage 6, when gridded fields make the far-field
+test possible anyway.

@@ -1,8 +1,13 @@
 #!/usr/bin/env python
 
-"""Screen parametric wind models against this example's domain.
+"""Screen parametric wind models against an example's domain.
 
-    ./screen_storm_models.py [MODEL ...]
+    screen_storm_models.py [-e EXAMPLE_DIR] [--domain=x1,x2,y1,y2]
+                           [--reuse] [MODEL ...]
+
+EXAMPLE_DIR is a surge example directory holding a setrun.py and a built
+xgeoclaw; it defaults to the current directory, so running this from inside
+an example needs no arguments.  With no MODELs it screens all of them.
 
 Changing the parametric model can wreck a run, silently: the first `cle_L6`
 attempt reached eta = -327 m in its first simulated hour while the Holland
@@ -41,7 +46,6 @@ from pathlib import Path
 import numpy as np
 from clawpack.pyclaw import Solution
 
-HERE = Path(__file__).resolve().parent
 MODELS = ["holland80", "holland2010", "willoughby", "cle"]
 
 # Wind below this is treated as not forcing the boundary.  0.5 m/s of wind
@@ -52,7 +56,7 @@ QUIET_WIND = 2.0
 WIND_INDEX = 4          # aux[4], aux[5] = wind u, v (surge.data wind_index 5)
 
 
-def build_data(model, run_dir, domain=None):
+def build_data(model, run_dir, example, domain=None):
     """Write .data files for *model* into *run_dir*, one level, no regions.
 
     *domain* is an optional [x1, x2, y1, y2] replacing setrun.py's, at the
@@ -64,7 +68,7 @@ def build_data(model, run_dir, domain=None):
     here = os.getcwd()
     try:
         os.chdir(run_dir)                 # setrun writes its own files to cwd
-        sys.path.insert(0, str(HERE))
+        sys.path.insert(0, str(example))
         import setrun
         rundata = setrun.setrun()
         rundata.amrdata.amr_levels_max = 1
@@ -144,7 +148,12 @@ def measure(run_dir):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    skip = set()
+    for i, a in enumerate(sys.argv):
+        if a in ("-e", "--example"):
+            skip.update({i, i + 1})
+    args = [a for i, a in enumerate(sys.argv)
+            if i > 0 and i not in skip and not a.startswith("-")]
     reuse = "--reuse" in sys.argv       # measure runs already in the scratch
     domain = None
     for a in sys.argv[1:]:
@@ -152,16 +161,26 @@ if __name__ == "__main__":
             domain = [float(v) for v in a.split("=", 1)[1].split(",")]
     tag = "" if domain is None else "_%g_%g_%g_%g" % tuple(domain)
     models = args or MODELS
-    exe = HERE / "xgeoclaw"
+    example = Path(os.environ.get("EXAMPLE_DIR", ".")).resolve()
+    for i, a in enumerate(sys.argv):
+        if a in ("-e", "--example"):
+            example = Path(sys.argv[i + 1]).resolve()
+        elif a.startswith("--example="):
+            example = Path(a.split("=", 1)[1]).resolve()
+    if not (example / "setrun.py").exists():
+        sys.exit("No setrun.py in %s; give -e EXAMPLE_DIR." % example)
+    exe = example / "xgeoclaw"
     if not exe.exists():
-        sys.exit("No xgeoclaw in %s; run 'make .exe' first." % HERE)
-    scratch = Path(os.environ.get("TMPDIR", "/tmp")) / "screen_storm_models"
+        sys.exit("No xgeoclaw in %s; run 'make .exe' there first." % example)
+    scratch = (Path(os.environ.get("TMPDIR", "/tmp")) / "screen_storm_models"
+               / example.name)
 
     import clawpack.geoclaw.data as gcdata
     known = set(gcdata.forcing_subtype_registry)
 
-    print("Domain from setrun.py, one AMR level, no regions.  "
-          "QUIET_WIND = %.1f m/s\n" % QUIET_WIND)
+    print("%s: domain from setrun.py%s, one AMR level, no regions.  "
+          "QUIET_WIND = %.1f m/s\n"
+          % (example.name, "" if domain is None else " overridden", QUIET_WIND))
     reference = None
     print("%-14s %14s %14s %12s %s" % ("model", "boundary wind",
                                        "forcing radius", "max |eta|", "verdict"))
@@ -171,7 +190,7 @@ if __name__ == "__main__":
         run_dir = scratch / (model + tag)
         if not (reuse and any(run_dir.glob("fort.q*"))):
             shutil.rmtree(run_dir, ignore_errors=True)
-            build_data(model, run_dir, domain)
+            build_data(model, run_dir, example, domain)
             rc = run(run_dir, exe)
             if rc != 0:
                 print("%-14s %s" % (model, "xgeoclaw exited %d" % rc)); continue
