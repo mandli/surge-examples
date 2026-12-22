@@ -52,3 +52,6 @@ xgeoclaw
 .ipynb_checkpoints
 # Validation run directories (run_validation.sh)
 _validation/
+
+# Active working notes (ephemeral, never the source of truth)
+.plans/

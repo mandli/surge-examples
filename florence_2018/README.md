@@ -68,6 +68,16 @@ Each run gets its own directory holding its `.data` files beside its
 commit it was run from, the Clawpack commits, the switches, the cost and
 the per-gauge peaks. Those records are committed; the output is not.
 
+Each run also prints a dry-gauge check
+(`clawpack.geoclaw.gauge_tools.check_gauges_wet`): which gauges were dry,
+over what span, and on which AMR level, with the bed elevation there. A
+gauge in a dry cell records the bed rather than a water level, so it reads
+as a flat stretch of record rather than an error. It warns rather than
+failing, because an overland gauge before the water arrives is correctly
+dry. On a GeoClaw without `gauge_tools` the step is skipped. Three of the
+findings in this example's history came from exactly this check being done
+by hand first.
+
 ## Validation result
 
 Level 6 (finest cell 2.3"), CRM topography, `sea_level = 0` (NAVD88),

@@ -136,7 +136,13 @@ interpolation work (§7, Stage 6).
 - **Dry-gauge check.** Given gauge output, report each gauge that is dry for
   all or part of its record, and the bed elevation there. Warn rather than
   fail, because a dry gauge is sometimes expected (overland gauges before
-  inundation).
+  inundation). *Implemented as `clawpack.geoclaw.gauge_tools.check_gauges_wet`
+  (2026-12-22).* The bed is reported **per AMR level**, which is the part that
+  diagnoses rather than just flags: a gauge is usually dry for only part of
+  its record because it sat on a coarse level, and that level identifies the
+  region or flagregion responsible. `dry_tolerance` is read from the run's
+  `geoclaw.data` rather than assumed — Florence uses 0.01, not the 1e-3
+  default, so assuming would have given the wrong answer.
 - **Retry with back-off in `fetch_noaa_tide_data`.** CO-OPS rate-limits with
   HTTP 403 (not 429) under sustained use, so retry 403, 429 and 5xx responses
   with increasing delays before giving up.
@@ -248,7 +254,7 @@ wind/pressure field interpolation work is under way.
 |---|---|---|---|---|
 | 0 | Feature table, example index, this plan | here | — | **done** 2026-12-14 |
 | 1 | Florence framework: `setrun_validation.py`, `make validation`, convergence study over `amr_levels_max` 3→6 with run time per level | here | — | **done** 2026-12-18: study on 1′ topography (§8); CRM, datum and gauge positions (§8.1); gauge positions done; topography step done (§8.2); Cape Fear setup merged and run (§8.4, §8.5); run records (§5.4); levels 5-7 run (§8.7); harbour gauges diagnosed and set aside (§8.8, §8.9); result written into the example README |
-| 2 | Dry-gauge check; CO-OPS retry with back-off (§5.1) | GeoClaw, two small PRs | — | not started |
+| 2 | Dry-gauge check; CO-OPS retry with back-off (§5.1) | GeoClaw, two small PRs | — | **in progress**: dry-gauge check written with tests, verified against the Florence runs, and called by `run_validation.sh`; CO-OPS retry next |
 | 3 | Error measures: candidate set with citations, decisions in §5.2, implementation and synthetic-series tests, applied to Florence, stored results (§5.4) | design here; code location decided by then | 1 | not started |
 | 4 | Ike convergence study, shared with the historical-record study; reconcile GeoClaw `ike` and `ike_2008` | here + GeoClaw | 1, 2 | not started |
 | 5 | Promote Katrina, Sandy, Michael; with the measured costs, decide on CI (§3.2) | here | 3 | not started |

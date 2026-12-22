@@ -129,6 +129,22 @@ printf '{"name": "%s", "level": %s, "capefear": %s, "fine_gauges": "%s", "storm_
     "$FFLAGS" "$LFLAGS" "$(hostname -s)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee timing.json
 
 python "$HERE/validation_record.py" "$RUNDIR"
+
+# Dry-gauge check.  The run record stores a dry fraction per gauge; this adds
+# the part that says *why*: which AMR level the gauge was dry on, and the bed
+# elevation there, which points at the region or flagregion responsible.  A
+# dry gauge records the bed rather than a water level, so it reads as a flat
+# stretch of record rather than an error (validation_suite.md 2.1 item 3).
+python - <<'PY' || true
+try:
+    from clawpack.geoclaw.gauge_tools import check_gauges_wet
+except ImportError:
+    print("Dry-gauge check skipped: this GeoClaw has no "
+          "clawpack.geoclaw.gauge_tools.")
+else:
+    check_gauges_wet("_output")
+PY
+
 echo "Commit the record above to share this run."
 exit
 }
